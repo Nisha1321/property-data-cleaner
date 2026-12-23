@@ -37,6 +37,10 @@ The ideas and decisions were mine. AI was a good helper: it expanded my ideas, t
 - **The design.** The first version looked like a clean template. I asked for something more creative and attractive, and kept pushing until the home page became the 3D neighborhood.
 - **Checking.** After each round I used the site myself, tried the buttons, and reported what was wrong or confusing.
 
+## What I would not trust AI to do on a team
+
+I would not trust AI with sensitive data, or to decide the rules on its own. It should follow rules set by a person who has experience with the work, and that person should supervise it. In this project it told me there were 124 houses, and that was wrong. The real number is 120.
+
 ## Full history
 
 Everything is listed in [ai-history](ai-history/README.md).

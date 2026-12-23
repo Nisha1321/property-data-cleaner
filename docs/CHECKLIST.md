@@ -4,7 +4,6 @@ Every point in the [challenge](https://github.com/manpow/intern-build-challenge)
 
 ## Still to do
 
-- [ ] AI log: one sentence on what I would not trust AI to do on a team
 - [ ] Final read of the decision log and AI log
 - [ ] Submission email, with the end time and hours worked
 
