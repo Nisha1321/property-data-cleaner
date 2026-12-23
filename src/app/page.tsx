@@ -40,7 +40,7 @@ export default async function Overview() {
     {story && <section className="wide"><h2>One house, start to finish</h2><OneHouse story={story} snow={isHoliday()} /></section>}
     <section className="wide"><h2>{report.totals.found} problems, and where each one ended up</h2>
       <p className="lead">{report.rows.received} rows came in{report.rows.rejected ? `, and ${report.rows.rejected} could not be used` : ", and every one was used"}. They describe {h.total} houses.</p>
-      <OutcomeBoard report={report} /></section>
+      <OutcomeBoard report={report} snow={isHoliday()} /></section>
     <div className="halves ends">
     <section className="sheet stack"><h2>Import another file</h2><ImportForm sample={false} /></section>
     <section className="sheet stack"><h2>Files</h2><ul className="log">{imports.filter((i) => i.status !== "discarded").map((i) =>

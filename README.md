@@ -23,7 +23,7 @@ The same house arrives several times with different prices, misspelled cities, m
 5. **Export** the finished houses. Houses with open questions stay out.
 6. **Sources** shows how tidy each source is, file by file. Choose a building to see what that source gets wrong.
 
-The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. Below it, every problem found is a window, lit once it is settled. Three buttons under it show the data as it arrived, after the rules, and now. The **Guide** page has a pretend house to play with, so you can see what turns the lights on.
+The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. Below it, four houses show where every problem ended up. Three buttons under it show the data as it arrived, after the rules, and now. The **Guide** page has a pretend house to play with, so you can see what turns the lights on.
 
 ## Key decisions
 
