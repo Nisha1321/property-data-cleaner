@@ -1,7 +1,9 @@
 import * as THREE from "three";
 
-export interface Town { key: string; address: string; city: string; type: string; status: "ready" | "needs_review" | "rejected" | "empty"; note: string }
-export interface Scene { dispose(): void }
+export interface Town { key: string; address: string; city: string; type: string; status: "ready" | "needs_review" | "rejected" | "empty"; note: string;
+  /** Was it ready on arrival, after the rules, and now? */
+  stages: [boolean, boolean, boolean] }
+export interface Scene { focus(city: string): void; stage(n: number): void; dispose(): void }
 interface Handlers { onHover(h: Town | null, x: number, y: number, touch: boolean): void; onOpen(h: Town): void }
 
 const WALLS = ["#e6dcc4", "#c3d3e0", "#dfcdb0", "#bccfc0"];
@@ -65,6 +67,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
   const blocks = ranked.length > 12 ? [...ranked.slice(0, 11), ["Other places", ranked.slice(11).flatMap(([, x]) => x)] as [string, number[]]] : ranked;
   const narrow = box.clientWidth < 560;
   const across = blocks.length <= 2 ? blocks.length : narrow ? 2 : Math.ceil(Math.sqrt(blocks.length));
+  const blockOf = new Map<string, number>();
   const spots: THREE.Vector3[] = [];
   const signs: THREE.Sprite[] = [];
   const pads: { x: number; z: number; w: number; d: number }[] = [];
@@ -74,6 +77,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     for (const [name, list] of blocks.slice(r, r + across)) {
       const cols = Math.max(2, Math.ceil(Math.sqrt(list.length * 1.1)));
       const w = cols * CELL.x + 0.5, d = Math.ceil(list.length / cols) * CELL.z + 0.5;
+      blockOf.set(name, pads.length);
       pads.push({ x: x + w / 2, z: z + d / 2, w, d });
       list.forEach((i, n) => { spots[i] = new THREE.Vector3(x + 0.25 + CELL.x * (n % cols + 0.5), 0, z + 0.22 + CELL.z * (Math.floor(n / cols) + 0.45)); });
       if (name) { const s = sign(name); s.position.set(x + w / 2, 0.15, z + d + 0.72); s.center.set(0.5, 0.5); signs.push(s); world.add(s); }
@@ -108,9 +112,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     const gone = h.status === "rejected";
     const t = gone ? 0.08 : tall;
     put(walls, i, [x, t / 2, z], [w, t, d]);
-    walls.setColorAt(i, color.set(gone ? "#6d7890" : WALLS[n % 4]).multiplyScalar(h.status === "ready" || gone ? 1 : 0.5));
     put(roofs, i, [x, t, z], gone ? [0, 0, 0] : [w + 0.14, 0.36, d + 0.16]);
-    roofs.setColorAt(i, color.set(ROOFS[(n >> 4) % 4]).multiplyScalar(h.status === "ready" ? 1 : 0.55));
     put(doors, i, [x, 0.14, z + d / 2], gone ? [0, 0, 0] : [0.13, 0.28, 0.03]);
     const row = tall * 0.62, sz: [number, number, number] = gone ? [0, 0, 0] : [0.2, 0.25, 0.03];
     [-1, 1].forEach((side, a) => [-1, 1].forEach((half, b) => {
@@ -125,8 +127,10 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
   let before: Set<string> | null = null;
   try { const old = sessionStorage.getItem(MEMORY); before = old ? new Set(JSON.parse(old)) : null; } catch { /* Private windows may refuse. */ }
   const ready = town.map((h, i) => ({ h, i })).filter(({ h }) => h.status === "ready");
-  const fresh = ready.filter(({ h }) => !before?.has(h.key));
-  const startAt = new Map(fresh.map(({ i }, n) => [i, 500 + (before ? n * 140 : (hash(town[i].key) % 1400))]));
+  let step = 2;
+  const light = Float32Array.from(town, (h) => (h.stages[2] && (calm || before?.has(h.key)) ? 1 : 0));
+  /** When each house may start to change. A short wait makes the lights come on one by one. */
+  const wait = Float32Array.from(town, (h) => 500 + (hash(h.key) % (before ? 700 : 1400)));
   try { if (town[0]?.status !== "empty") sessionStorage.setItem(MEMORY, JSON.stringify(ready.map(({ h }) => h.key))); } catch { /* As above. */ }
 
   let hover = -1;
@@ -134,48 +138,82 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     const { x, z } = spots[i], [, tall, d] = size[i];
     for (let k = 0; k < 8; k++) glass.setColorAt(i * 8 + k, color.copy(DARK).lerp(LIT, on));
     put(glow, i, [x, 0.02, z + d * 0.35], [2.3 * on, 1, 2.1 * on]);
-    const flag = town[i].status === "needs_review" ? (hover === i ? 1.5 : 1) : 0;
+    const h = town[i], n = hash(h.key), gone = h.status === "rejected";
+    walls.setColorAt(i, color.set(gone ? "#6d7890" : WALLS[n % 4]).multiplyScalar(gone ? 1 : 0.5 + on / 2));
+    roofs.setColorAt(i, color.set(ROOFS[(n >> 4) % 4]).multiplyScalar(0.55 + on * 0.45));
+    const flag = step > 0 && !gone && h.status !== "empty" && !h.stages[step] ? (hover === i ? 1.5 : 1) : 0;
     put(flags, i, [x, tall + 0.72, z], [flag, flag * 1.35, flag]);
   };
-  const lightAt = (i: number, now: number) => town[i].status !== "ready" ? 0 : calm || !startAt.has(i) ? 1 : Math.min(1, Math.max(0, (now - startAt.get(i)!) / 350));
-  const send = () => { for (const x of [glass, glow, flags]) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
+  const send = () => { for (const x of [glass, glow, flags, walls, roofs]) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
 
+  let drag: { x: number; turn: number; moved: boolean } | null = null;
+  let near = -1;
+  const eye = { x0: 0, x1: 0, y0: 0, y1: 0, set: false };
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.9 }));
+  halo.visible = false;
+  world.add(halo);
   let turn = narrow ? -0.42 : -0.66, wide = 1, high = 1;
   const TILT = 0.74;
   const LABEL = narrow ? 19 : 25;
-  function frame() {
+  /** Draws once. Returns true while the camera is still on its way. */
+  function frame(dt: number): boolean {
     world.rotation.y = turn;
     camera.position.set(0, Math.sin(TILT) * 60, Math.cos(TILT) * 60);
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
     world.updateMatrixWorld();
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const b of pads) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const y of [0, 1.5]) {
+    const shown = near < 0 ? pads : [pads[near]];
+    for (const b of shown) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const y of [0, 1.5]) {
       p.set(b.x + a * b.w / 2, y, b.z + c * b.d / 2 + (y === 0 && c > 0 ? 1 : 0)).applyMatrix4(world.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
     }
     let unit = Math.max((x1 - x0) / wide, (y1 - y0) / high);
     // City names can stick out past their block, so make room for them as well.
-    for (const g of signs) {
+    for (const g of near < 0 ? signs : [signs[near]]) {
+      if (!g) continue;
       p.copy(g.position).applyMatrix4(world.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       const half = LABEL * unit * g.userData.ratio / 2;
       x0 = Math.min(x0, p.x - half); x1 = Math.max(x1, p.x + half); y0 = Math.min(y0, p.y - LABEL * unit / 2);
     }
+    const ease = calm || !eye.set || drag ? 1 : 1 - Math.exp(-dt / 130);
+    const goal = { x0, x1, y0, y1 };
+    let moving = false;
+    for (const k of ["x0", "x1", "y0", "y1"] as const) {
+      const gap = goal[k] - eye[k];
+      if (Math.abs(gap) > 0.02) moving = ease < 1;
+      eye[k] += Math.abs(gap) > 0.02 ? gap * ease : gap;
+    }
+    eye.set = true;
+    ({ x0, x1, y0, y1 } = eye);
     unit = Math.max((x1 - x0) / wide, (y1 - y0) / high) * 1.04;
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
     Object.assign(camera, { left: cx - wide * unit / 2, right: cx + wide * unit / 2, top: cy + high * unit / 2, bottom: cy - high * unit / 2 });
     camera.updateProjectionMatrix();
     for (const g of signs) g.scale.set(LABEL * unit * g.userData.ratio, LABEL * unit, 1);
+    halo.visible = hover >= 0;
+    if (hover >= 0) halo.position.set(spots[hover].x, 0.04, spots[hover].z);
     renderer.render(scene, camera);
+    return moving;
   }
   const t0 = performance.now();
-  const lastLight = calm ? 0 : Math.max(0, ...startAt.values()) + 400;
-  let raf = 0;
+  let raf = 0, begun = 0, last = 0;
   function run() {
-    const now = performance.now() - t0;
-    town.forEach((_, i) => paint(i, lightAt(i, now)));
-    send(); frame();
-    raf = now < lastLight ? requestAnimationFrame(run) : 0;
+    const now = performance.now() - t0, dt = Math.min(60, last ? now - last : 16);
+    last = now;
+    let busy = false;
+    town.forEach((h, i) => {
+      const goal = h.stages[step] ? 1 : 0;
+      if (light[i] !== goal) {
+        if (calm) light[i] = goal;
+        else { busy = true; if (now - begun > wait[i]) light[i] = goal ? Math.min(1, light[i] + dt / 300) : Math.max(0, light[i] - dt / 300); }
+      }
+      paint(i, light[i]);
+    });
+    send();
+    busy = frame(dt) || busy;
+    raf = busy ? requestAnimationFrame(run) : 0;
+    if (!raf) last = 0;
   }
   const redraw = () => { if (!raf) raf = requestAnimationFrame(run); };
 
@@ -200,7 +238,6 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     p.copy(spots[i]).setY(size[i][1] + 0.5).applyMatrix4(world.matrixWorld).project(camera);
     on.onHover(town[i], Math.min(Math.max((p.x + 1) / 2 * wide, 110), wide - 110), Math.max((1 - p.y) / 2 * high, 120), touch);
   };
-  let drag: { x: number; turn: number; moved: boolean } | null = null;
   const down = (e: PointerEvent) => { drag = { x: e.clientX, turn, moved: false }; };
   const move = (e: PointerEvent) => {
     if (drag && e.buttons) {
@@ -223,6 +260,8 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
   box.addEventListener("pointerleave", leave); box.addEventListener("pointercancel", cancel);
 
   return {
+    focus(city) { near = blockOf.get(city) ?? -1; show(-1, false); redraw(); },
+    stage(n) { if (n === step) return; step = n; begun = performance.now() - t0; town.forEach((h, i) => { wait[i] = hash(h.key) % 700; }); redraw(); },
     dispose() {
       cancelAnimationFrame(raf); resize.disconnect();
       box.removeEventListener("pointerdown", down); box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", lift);

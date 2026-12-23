@@ -21,7 +21,7 @@ Planning, data checks and both reviews happened on December 22 before my 24 hour
 
 ## How I verified the work
 
-- 69 tests, including 8 tricky cases ChatGPT suggested, such as apartments 2A and 2B.
+- 72 tests, including 8 tricky cases ChatGPT suggested, such as apartments 2A and 2B.
 - An accuracy test with mistakes made on purpose, including some that cannot be caught. See [ACCURACY.md](ACCURACY.md).
 - The clean sample file goes through with no false alarms.
 - TODO (Nisha): what I checked by hand.

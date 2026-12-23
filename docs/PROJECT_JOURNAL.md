@@ -88,3 +88,12 @@ The first design worked but looked like a common dashboard, and Nisha asked for 
 - The same information is on the Houses page as a list, for phones, keyboards and screen readers.
 - On the Sources page, each source is a building. Each lit window is a tenth of its rows that arrived with nothing to check.
 - We added a Guide page, because words like "not valid" and "impossible" were not clear enough on their own.
+
+Nisha then said the top was good but the numbers below it were still plain. So the rest of the page became part of the same story:
+
+- **Three steps under the neighborhood.** As it arrived, after the rules, and now. Choosing one turns the lights on or off, so people see what the rules did and what people did.
+- **City buttons** move the view to one city, and the three numbers change with it.
+- **One house, start to finish.** The app picks the messiest real house in the data and shows its records becoming one. Nothing in it is made up.
+- **Bars instead of a table.** The biggest problems are seen first, and each open one links to its questions. The full table is still there, one click away.
+
+While checking this, we found that "as it arrived" was showing tidied numbers, `2,282` instead of `2282`. It now shows the exact text from the file, and a test checks that.
