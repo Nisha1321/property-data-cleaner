@@ -30,11 +30,11 @@ A manager at a property company gets house details from five places that don't a
 
 - The first version said "3 sources agree" on a house where they did not. Found by looking at the screens, fixed, and now covered by a test.
 - On phones, the file picker was wider than the screen and long buttons wrapped badly. Found with phone-size screenshots.
-- The first visit to the live app showed a blank page while the database woke up. It now shows a message that explains the wait.
+- The first visit to the live app showed a blank page while the database woke up. It now shows a message, and I keep the database awake during the review.
 
 ## Hosting and cost
 
-Vercel free plan and Aurora on AWS starter credit: $0 for now. The credit is $100 and lasts up to six months. After that it needs a paid plan or a move to another Postgres, which only means changing the connection settings. If 1,000 people used it tomorrow, the first problem would be that they all share one set of data. The second would be the recalculation on every visit.
+Vercel free plan and Aurora on AWS starter credit: $0 for now. The credit is $100 and lasts up to six months. Keeping the database awake uses about $1.44 a day of it, so it would last about two months. After that it needs a paid plan or a move to another Postgres, which only means changing the connection settings. If 1,000 people used it tomorrow, the first problem would be that they all share one set of data. The second would be the recalculation on every visit.
 
 ## If I had one more week
 

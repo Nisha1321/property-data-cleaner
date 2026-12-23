@@ -77,3 +77,4 @@ These were read through automatic summaries of the full text, not page by page.
 4. We connected the database in Vercel, which adds the connection settings on its own, and deployed again.
 5. We tested the live app: the sample file gives 72 houses ready and 48 for a person, the same as our local tests. The imported file was still there after another deploy, and an answer could be saved and taken back.
 6. The database sleeps when nobody uses it. After 8 idle minutes the first visit took 20 seconds, then about half a second a page. It used to show a blank page while it woke up, so we added a message.
+7. A 20-second wait is a bad first impression, so Nisha chose to keep the database awake during the review. That means a minimum of 0.5 capacity units instead of 0, about $1.44 a day from the AWS credit.
