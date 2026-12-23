@@ -75,3 +75,5 @@ These were read through automatic summaries of the full text, not page by page.
 2. We created the Aurora database in N. Virginia, the same region the app runs in, so the two are close together.
 3. The first deploy showed an error page, as expected, because no database was connected yet.
 4. We connected the database in Vercel, which adds the connection settings on its own, and deployed again.
+5. We tested the live app: the sample file gives 72 houses ready and 48 for a person, the same as our local tests. The imported file was still there after another deploy, and an answer could be saved and taken back.
+6. The database sleeps when nobody uses it. The first visit showed a blank page while it woke up, so we added a message.

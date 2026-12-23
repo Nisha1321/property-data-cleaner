@@ -17,7 +17,7 @@ function sentence(d: Decision) {
   if (d.kind === "match") return d.action === "same" ? "said these are the same house" : d.action === "different" ? "said these are different houses" : "reopened the same-house question";
   if (d.action === "unknown") return `left ${f} blank`;
   if (d.action === "reopen") return `reopened ${f}`;
-  return `set ${f} to ${showValue(d.field ?? "", d.value)}${d.seen.length ? `, having seen ${d.seen.map((s) => s || "a blank").join(", ")}` : ""}`;
+  return `set ${f} to ${showValue(d.field ?? "", d.value)}${d.seen.length ? `, having seen ${d.seen.map((s) => s === "" ? "a blank" : typeof d.value === "number" && Number.isFinite(Number(s)) ? showValue(d.field ?? "", Number(s)) : s).join(", ")}` : ""}`;
 }
 
 export default async function HousePage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
