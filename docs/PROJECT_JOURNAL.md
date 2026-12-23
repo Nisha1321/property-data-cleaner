@@ -118,7 +118,8 @@ Reading the repo as a stranger would, we also found that the README linked to an
 Nisha said the other pages still looked like a template next to the home page, and that the app needed a real name.
 
 - **Porchlight.** A porch light that is on means the house is ready for visitors. Here it means the data is ready to use.
-- **Review** shows one question at a time beside its house. A list view is still there.
+- **Review** first showed one question at a time. Nisha tried it and preferred to see the whole list, so now every question is in one list, each beside its house.
+- **Problems on the Overview** became windows, one for each problem. A settled one is lit, and choosing a group shows what is in it.
 - **Houses** is a street of all the houses, with a search that filters while you type.
 - **Sources** became buildings to choose from, with the mistakes of each one below.
 - **Guide** has a pretend house. Change its price or ZIP and its lights go on or off.

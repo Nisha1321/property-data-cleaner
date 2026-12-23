@@ -6,7 +6,7 @@ import type { IssueKind } from "@/lib/rules/houses";
 import { loadState } from "@/lib/store";
 import { count, isHoliday, KIND_LABELS } from "@/lib/view";
 
-const PAGE = 20;
+const PAGE = 100;
 export default async function Review({ searchParams }: { searchParams: Promise<{ kind?: string; later?: string }> }) {
   const q = await searchParams;
   const { issues, houses } = await loadState();
@@ -28,7 +28,8 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
       {kinds.map((k) => <Link key={k} href={`/review?kind=${k}`} aria-current={q.kind === k && !later ? "page" : undefined}>{KIND_LABELS[k]} {now.filter((i) => i.kind === k).length}</Link>)}
       <Link href="/review?later=1" aria-current={later ? "page" : undefined}>Can wait {issues.length - now.length}</Link>
     </nav>
-    <Queue snow={isHoliday()} items={shown.slice(0, PAGE).map((i) => ({ id: i.id, label: i.address, house: i.houseKey }))}>{shown.slice(0, PAGE).map((i) => <IssueCard key={i.id} issue={i} place={place.get(i.houseKey) ?? ""} />)}</Queue>
+    <Queue snow={isHoliday()} items={shown.slice(0, PAGE).map((i) => ({ id: i.id, house: i.houseKey }))}>{shown.slice(0, PAGE).map((i) => <IssueCard key={i.id} issue={i} place={place.get(i.houseKey) ?? ""} />)}</Queue>
+    {shown.length > 0 && <details className="keys-hint"><summary>Keyboard shortcuts</summary><p><kbd>J</kbd> next question, <kbd>K</kbd> the one before, <kbd>1</kbd> use the first value, <kbd>T</kbd> type a value, <kbd>B</kbd> leave it blank, <kbd>U</kbd> take back your last answer.</p></details>}
     {!shown.length && <p>Nothing here. {now.length ? <Link href="/review">See all questions</Link> : <a href="/api/export">Export the clean data</a>}</p>}
       {shown.length > PAGE && <p className="hint">Showing {PAGE} of {shown.length}. More appear as you answer.</p>}
   </>;

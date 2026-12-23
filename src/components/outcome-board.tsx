@@ -1,6 +1,13 @@
+"use client";
 import Link from "next/link";
-import type { ProblemLine, Report } from "@/lib/rules/report";
+import { useState } from "react";
+import type { Report } from "@/lib/rules/report";
 import { ProblemTable } from "./problem-table";
+
+type Part = "auto" | "person" | "setAside" | "open";
+const PARTS: Part[] = ["auto", "person", "setAside", "open"];
+/** More windows than this would be too small to see, so each one then stands for several problems. */
+const MOST = 700;
 
 /** The review filter that shows this problem, if a person can answer it. */
 function questions(id: string): string {
@@ -10,27 +17,30 @@ function questions(id: string): string {
   if (type !== "problem" || field === "listed_date" || (kind === "missing" && !["zip", "sqft", "list_price", "city", "state"].includes(field))) return "/review?later=1";
   return `/review?kind=${kind}`;
 }
-const PARTS = [["auto", "fixed by the rules"], ["person", "decided by a person"], ["setAside", "set aside"], ["open", "still open"]] as const;
 
-function Bars({ lines, of, max, linked }: { lines: ProblemLine[]; of: "open" | "auto"; max: number; linked?: boolean }) {
-  return <ul className={`bars ${of}`}>{lines.map((l) => {
-    const inside = <><span className="bar-name">{l.label}</span><span className="bar-track"><i style={{ width: `${Math.max(2, (l[of] / max) * 100)}%` }} /></span><b>{l[of]}</b></>;
-    return <li key={l.id}>{linked ? <Link href={questions(l.id)}>{inside}</Link> : <div>{inside}</div>}</li>;
-  })}</ul>;
-}
-
-/** The same numbers as the table, drawn so the biggest ones are seen first. */
+/** Every problem is one window. A settled one is lit. Choosing a group shows what is in it. */
 export function OutcomeBoard({ report, before = false }: { report: Report; before?: boolean }) {
   const { totals, lines } = report;
+  const parts = PARTS.filter((k) => totals[k]);
+  const [part, setPart] = useState<Part>(totals.auto ? "auto" : parts[0] ?? "auto");
   if (!totals.found) return <p>No problems found.</p>;
-  const open = lines.filter((l) => l.open), auto = lines.filter((l) => l.auto).sort((a, b) => b.auto - a.auto);
+  const names: Record<Part, string> = { auto: "Fixed by the rules", person: "Decided by a person", setAside: "Set aside", open: before ? "Need a person" : "Still open" };
+  const means: Record<Part, string> = {
+    auto: "Safe changes that do not alter the meaning. The original is always kept.", person: "Someone looked and answered. Their name is in the history.",
+    setAside: "Not used, because a better value or record exists.", open: before ? "The rules will not guess these. They will wait on the Review page." : "Waiting for an answer. Choose one to see its questions.",
+  };
+  const each = Math.ceil(totals.found / MOST);
+  const list = lines.filter((l) => l[part]).sort((a, b) => b[part] - a[part]);
+  const max = Math.max(...list.map((l) => l[part]));
   return <div className="board">
-    <div className="split" role="img" aria-label={PARTS.map(([k, name]) => `${totals[k]} ${name}`).join(", ")}>
-      {PARTS.filter(([k]) => totals[k]).map(([k]) => <i key={k} className={k} style={{ flexGrow: totals[k] }} />)}</div>
-    <dl className="split-key">{PARTS.filter(([k]) => totals[k]).map(([k, name]) => <div key={k} className={k}><dt>{before && k === "open" ? "need a person" : name}</dt><dd>{totals[k]}</dd></div>)}</dl>
-    <div className="halves">
-      <section className="stack"><h3>{before ? "Needs a person" : "Waiting for a person"}</h3>{open.length ? <Bars lines={open} of="open" max={Math.max(...open.map((l) => l.open))} linked={!before} /> : <p>Nothing is waiting.</p>}</section>
-      <section className="stack"><h3>Fixed by the rules</h3>{auto.length ? <Bars lines={auto} of="auto" max={Math.max(...auto.map((l) => l.auto))} /> : <p>Nothing needed fixing.</p>}</section>
+    <div className={`night pick-${part}`}>
+      <div className="windows" aria-hidden="true">{parts.flatMap((k) => Array.from({ length: Math.max(1, Math.round(totals[k] / each)) }, (_, n) => <i key={k + n} className={k} onClick={() => setPart(k)} />))}</div>
+      <div className="groups" role="group" aria-label="Choose a group">{parts.map((k) => <button key={k} className={k} aria-pressed={part === k} onClick={() => setPart(k)}><b>{totals[k]}</b><span><i aria-hidden="true" />{names[k]}</span></button>)}</div>
+      <div className="inside" aria-live="polite"><div className="stack"><h3>{names[part]}</h3><p>{means[part]}</p>{each > 1 && <p>Each window is about {each} problems.</p>}</div>
+        <ul className="bars">{list.slice(0, 10).map((l) => {
+          const inside = <><span className="bar-name">{l.label}</span><span className="bar-track"><i style={{ width: `${Math.max(2, (l[part] / max) * 100)}%` }} /></span><b>{l[part]}</b></>;
+          return <li key={l.id}>{part === "open" && !before ? <Link href={questions(l.id)}>{inside}</Link> : <div>{inside}</div>}</li>;
+        })}</ul></div>
     </div>
     <details><summary>Show every number in a table</summary><ProblemTable report={report} before={before} /></details>
   </div>;

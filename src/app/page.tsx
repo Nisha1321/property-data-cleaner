@@ -37,7 +37,7 @@ export default async function Overview() {
         note: x.status !== "needs_review" ? NAMES[x.status] : x.issues.filter((i) => i.blocking).map((i) => i.field ? `${FIELD_LABELS[i.field]}: ${KIND_LABELS[i.kind].toLowerCase()}` : KIND_LABELS[i.kind]).slice(0, 2).join(". "),
       }))} /> : <p>There are too many houses to draw. <Link href="/houses">See them as a list</Link></p>}
     </section>
-    {story && <section className="wide"><h2>One house, start to finish</h2><OneHouse story={story} /></section>}
+    {story && <section className="wide"><h2>One house, start to finish</h2><OneHouse story={story} snow={isHoliday()} /></section>}
     <section className="wide"><h2>{report.totals.found} problems, and where each one ended up</h2>
       <p className="lead">{report.rows.received} rows came in{report.rows.rejected ? `, and ${report.rows.rejected} could not be used` : ", and every one was used"}. They describe {h.total} houses.</p>
       <OutcomeBoard report={report} /></section>
