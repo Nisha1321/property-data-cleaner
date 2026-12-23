@@ -1,0 +1,43 @@
+# Decision Log
+
+## The user and the problem, in my own words
+
+A manager at a property company gets house details from five places that don't agree. Success is importing a file and knowing, on one screen, what arrived, what was fixed, what needs a decision, and which source causes the most trouble.
+
+## Five decisions I made
+
+1. **Decision (product):** Blanks always go to a person. / **Options:** fill with an average, copy from another source, ask. / **Why:** a guessed bedroom count is a made-up fact. If another source has the value, the app suggests it, and a person accepts it with one click.
+2. **Decision (product):** Show the evidence ("3 sources agree", "1 source only") instead of a trust score. / **Options:** require 3 sources, High/Medium/Low labels, show evidence. / **Why:** I first wanted at least 3 sources, but most houses in the file have only one. Rejecting those would throw away good data.
+3. **Decision (technical):** Keep raw rows and human answers, and work everything else out. / **Options:** update clean records in place, or recalculate. / **Why:** every change can be explained and taken back, and a bad file can be removed without harming good data.
+4. **Decision (technical):** Match on address and city only. / **Options:** ID, similar details, address. / **Why:** 24 IDs point to more than one address, and up to 11 addresses share the same details. If two addresses are close but not equal, a person decides.
+5. **Decision (hosting):** Vercel with Neon Postgres. / **Options:** a server I manage, or a hosted platform. / **Why:** it deploys from GitHub, is free at this size, and keeps data between deploys.
+
+## Assumptions
+
+- A price under $10,000 or over $5,000,000, or a size under 300 or over 10,000 sq ft, is a mistake until a person says otherwise. If the company sells land or mansions, these limits must change.
+- Dates follow the pattern the file proves. In the sample file, no date with dashes has a month above 12 in second place, but some start with a number above 12, so dashes mean day first. If a file proves nothing, a person decides.
+- Listing date, status and days listed change over time, so differences there are not conflicts.
+- Price, ZIP, size, city and state must be known before a house is exported. Beds and baths can stay blank.
+
+## What I cut
+
+- **Fake-listing detection.** The file has no photos, descriptions or known fakes to learn from. The app only says a price is unusual.
+- **Choosing a winner automatically when sources disagree.** The file has only 3 real price conflicts, so asking costs little and a wrong pick costs more.
+- **Logins and roles.** The history records the reviewer's name, which is enough to show the idea.
+- **AI-suggested matches.** Rules that can be explained were enough for this file.
+
+## What broke
+
+- The first version said "3 sources agree" on a house where they did not. Found by looking at the screens, fixed, and now covered by a test.
+- On phones, the file picker was wider than the screen and long buttons wrapped badly. Found with phone-size screenshots.
+- TODO: anything that breaks during deployment.
+
+## Hosting and cost
+
+Vercel and Neon free plans, $0 a month at this scale. If 1,000 people used it tomorrow, the first problem would be that they all share one set of data. The second would be the recalculation on every visit.
+
+## If I had one more week
+
+1. Logins and separate workspaces, so teams don't change each other's data.
+2. Checking addresses against USPS or county records, because consistent is not the same as true.
+3. Rules a manager can change on screen, such as price limits and known spellings.
