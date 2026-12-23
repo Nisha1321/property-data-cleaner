@@ -196,7 +196,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter
   const send = () => { for (const x of [glass, glow, flags, walls, roofs, bulbs]) if (x) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
 
   let drag: { x: number; turn: number; moved: boolean } | null = null;
-  let near = -1;
+  let near = -1, fitted = 0;
   const eye = { x0: 0, x1: 0, y0: 0, y1: 0, set: false };
   const halo = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.9 }));
   halo.visible = false;
@@ -236,6 +236,11 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter
     eye.set = true;
     ({ x0, x1, y0, y1 } = eye);
     unit = Math.max((x1 - x0) / wide, (y1 - y0) / high) * 1.04;
+    // Tells the page how much empty space is beside the houses, so the buttons can line up with them.
+    if (near < 0 && !drag && fitted !== wide && !moving) {
+      fitted = wide;
+      box.closest<HTMLElement>(".town-wrap")?.style.setProperty("--side", `${Math.max(0, Math.round((wide - (x1 - x0) / unit) / 2))}px`);
+    }
     const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
     Object.assign(camera, { left: cx - wide * unit / 2, right: cx + wide * unit / 2, top: cy + high * unit / 2, bottom: cy - high * unit / 2 });
     camera.updateProjectionMatrix();
