@@ -30,6 +30,7 @@ A manager at a property company gets house details from five places that don't a
 
 - The first version said "3 sources agree" on a house where they did not. Found by looking at the screens, fixed, and now covered by a test.
 - On phones, the file picker was wider than the screen and long buttons wrapped badly. Found with phone-size screenshots.
+- When the database could not be reached, the whole page failed instead of showing our message, because the menu needed the same data. The menu now works without it.
 - The first visit to the live app showed a blank page while the database woke up. It now shows a message, and I keep the database awake during the review.
 
 ## Hosting and cost

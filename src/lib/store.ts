@@ -110,6 +110,11 @@ export interface DecisionInput {
 export async function decide(input: DecisionInput) {
   const state = await loadState();
   await save([toDecision(input, state)]);
+  // Work the house out again, so the page can say whether this answer finished it.
+  const target = String(input.target).split(" <> ")[0];
+  const { houses } = buildHouses(state.rows, await loadDecisions());
+  const house = houses.find((h) => h.keys.includes(target));
+  return { ready: house?.status === "ready", address: house?.address ?? "" };
 }
 
 /** Accepts every blank that another source can fill. Each house gets its own line in the history. */

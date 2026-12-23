@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const LINKS = [["/", "Overview"], ["/review", "Review"], ["/houses", "Houses"], ["/sources", "Sources"]] as const;
+const LINKS = [["/", "Overview"], ["/review", "Review"], ["/houses", "Houses"], ["/sources", "Sources"], ["/guide", "Guide"]] as const;
 export function Nav({ open }: { open: number }) {
   const path = usePathname();
   return <nav className="nav" aria-label="Main">{LINKS.map(([href, label]) => (

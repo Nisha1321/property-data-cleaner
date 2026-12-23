@@ -1,0 +1,234 @@
+import * as THREE from "three";
+
+export interface Town { key: string; address: string; city: string; type: string; status: "ready" | "needs_review" | "rejected" | "empty"; note: string }
+export interface Scene { dispose(): void }
+interface Handlers { onHover(h: Town | null, x: number, y: number, touch: boolean): void; onOpen(h: Town): void }
+
+const WALLS = ["#e6dcc4", "#c3d3e0", "#dfcdb0", "#bccfc0"];
+const ROOFS = ["#a0523e", "#4a6592", "#7d6350", "#4a7d76"];
+const DARK = new THREE.Color("#16203a");
+const LIT = new THREE.Color("#ffd98a");
+const MEMORY = "houses-with-lights-on";
+/** Width, height and depth by home type, so the shape says something too. */
+const SHAPE: Record<string, [number, number, number]> = { townhouse: [0.68, 1.12, 0.86], duplex: [1.14, 0.62, 0.84] };
+const CELL = { x: 1.3, z: 1.42 };
+
+const hash = (s: string) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+function gable() {
+  const g = new THREE.BufferGeometry();
+  const [a, b, c, d, e, f] = [[-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5], [-.5, 1, 0], [.5, 1, 0]];
+  g.setAttribute("position", new THREE.Float32BufferAttribute([a, b, f, a, f, e, c, d, e, c, e, f, d, a, e, b, c, f].flat(), 3));
+  g.computeVertexNormals();
+  return g;
+}
+function glowTexture() {
+  const c = document.createElement("canvas");
+  c.width = c.height = 64;
+  const x = c.getContext("2d")!;
+  const r = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  r.addColorStop(0, "rgba(255,205,120,.75)"); r.addColorStop(1, "rgba(255,190,100,0)");
+  x.fillStyle = r; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+function sign(text: string) {
+  const c = document.createElement("canvas");
+  const x = c.getContext("2d")!;
+  const font = '650 44px "Public Sans Variable", system-ui, sans-serif';
+  x.font = font;
+  c.width = Math.ceil(x.measureText(text).width) + 24; c.height = 64;
+  x.font = font; x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(text, 12, 34);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+  s.userData.ratio = c.width / c.height;
+  s.renderOrder = 5;
+  return s;
+}
+
+export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  box.append(renderer.domElement);
+  const scene = new THREE.Scene();
+  const world = new THREE.Group();
+  scene.add(world, new THREE.HemisphereLight("#c3d2fa", "#3a4569", 2));
+  const sun = new THREE.DirectionalLight("#ffd3ae", 1.5);
+  sun.position.set(-4, 6, 6);
+  scene.add(sun);
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -200, 400);
+
+  // One block for each city, biggest first.
+  const cities = new Map<string, number[]>();
+  town.forEach((h, i) => cities.set(h.city, [...(cities.get(h.city) ?? []), i]));
+  const ranked = [...cities].sort((a, b) => b[1].length - a[1].length);
+  const blocks = ranked.length > 12 ? [...ranked.slice(0, 11), ["Other places", ranked.slice(11).flatMap(([, x]) => x)] as [string, number[]]] : ranked;
+  const narrow = box.clientWidth < 560;
+  const across = blocks.length <= 2 ? blocks.length : narrow ? 2 : Math.ceil(Math.sqrt(blocks.length));
+  const spots: THREE.Vector3[] = [];
+  const signs: THREE.Sprite[] = [];
+  const pads: { x: number; z: number; w: number; d: number }[] = [];
+  let z = 0, right = 0;
+  for (let r = 0; r < blocks.length; r += across) {
+    let x = 0, deep = 0;
+    for (const [name, list] of blocks.slice(r, r + across)) {
+      const cols = Math.max(2, Math.ceil(Math.sqrt(list.length * 1.1)));
+      const w = cols * CELL.x + 0.5, d = Math.ceil(list.length / cols) * CELL.z + 0.5;
+      pads.push({ x: x + w / 2, z: z + d / 2, w, d });
+      list.forEach((i, n) => { spots[i] = new THREE.Vector3(x + 0.25 + CELL.x * (n % cols + 0.5), 0, z + 0.22 + CELL.z * (Math.floor(n / cols) + 0.45)); });
+      if (name) { const s = sign(name); s.position.set(x + w / 2, 0.15, z + d + 0.72); s.center.set(0.5, 0.5); signs.push(s); world.add(s); }
+      x += w + 0.8; deep = Math.max(deep, d);
+    }
+    right = Math.max(right, x - 0.8); z += deep + 1.5;
+  }
+  const mid = new THREE.Vector3(right / 2, 0, (z - 1.5) / 2);
+  const shift = (p: { x: number; z: number }) => { p.x -= mid.x; p.z -= mid.z; };
+  spots.forEach(shift); pads.forEach(shift); signs.forEach((s) => shift(s.position));
+
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), color = new THREE.Color();
+  const up = new THREE.Vector3(0, 1, 0);
+  const put = (mesh: THREE.InstancedMesh, i: number, pos: [number, number, number], size: [number, number, number], turn = 0) =>
+    mesh.setMatrixAt(i, m.compose(p.set(...pos), q.setFromAxisAngle(up, turn), s.set(...size)));
+  const many = (g: THREE.BufferGeometry, mat: THREE.Material, n: number) => { const x = new THREE.InstancedMesh(g, mat, n); x.frustumCulled = false; world.add(x); return x; };
+  const cube = new THREE.BoxGeometry(1, 1, 1);
+  const lambert = (c = "#fff") => new THREE.MeshLambertMaterial({ color: c });
+
+  const ground = many(cube, lambert("#4d7a72"), pads.length);
+  pads.forEach((b, i) => put(ground, i, [b.x, -0.1, b.z], [b.w, 0.2, b.d]));
+  const walls = many(cube, lambert(), town.length), roofs = many(gable(), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), town.length);
+  const glass = many(cube, new THREE.MeshBasicMaterial(), town.length * 8), doors = many(cube, lambert("#5a3b2e"), town.length);
+  const flat = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+  const glow = many(flat, new THREE.MeshBasicMaterial({ map: glowTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }), town.length);
+  const flags = many(new THREE.OctahedronGeometry(0.2), new THREE.MeshBasicMaterial({ color: "#f0b93a" }), town.length);
+  const trees = many(new THREE.ConeGeometry(0.2, 0.62, 6), lambert("#2f5d50"), town.length);
+
+  const size = town.map((h) => SHAPE[h.type.toLowerCase()] ?? [0.94, 0.62, 0.88] as [number, number, number]);
+  town.forEach((h, i) => {
+    const { x, z } = spots[i], [w, tall, d] = size[i], n = hash(h.key);
+    const gone = h.status === "rejected";
+    const t = gone ? 0.08 : tall;
+    put(walls, i, [x, t / 2, z], [w, t, d]);
+    walls.setColorAt(i, color.set(gone ? "#6d7890" : WALLS[n % 4]).multiplyScalar(h.status === "ready" || gone ? 1 : 0.5));
+    put(roofs, i, [x, t, z], gone ? [0, 0, 0] : [w + 0.14, 0.36, d + 0.16]);
+    roofs.setColorAt(i, color.set(ROOFS[(n >> 4) % 4]).multiplyScalar(h.status === "ready" ? 1 : 0.55));
+    put(doors, i, [x, 0.14, z + d / 2], gone ? [0, 0, 0] : [0.13, 0.28, 0.03]);
+    const row = tall * 0.62, sz: [number, number, number] = gone ? [0, 0, 0] : [0.2, 0.25, 0.03];
+    [-1, 1].forEach((side, a) => [-1, 1].forEach((half, b) => {
+      put(glass, i * 8 + a * 4 + b, [x + half * w * 0.29, row, z + side * d / 2], sz);
+      put(glass, i * 8 + a * 4 + b + 2, [x + side * w / 2, row, z + half * d * 0.25], sz, Math.PI / 2);
+    }));
+    put(trees, i, [x + CELL.x / 2, 0.31, z - 0.62], n % 3 ? [0, 0, 0] : [1, 0.8 + (n % 5) / 10, 1]);
+  });
+
+  // Lights on means the house is ready. Houses finished since the last visit come on one by one.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let before: Set<string> | null = null;
+  try { const old = sessionStorage.getItem(MEMORY); before = old ? new Set(JSON.parse(old)) : null; } catch { /* Private windows may refuse. */ }
+  const ready = town.map((h, i) => ({ h, i })).filter(({ h }) => h.status === "ready");
+  const fresh = ready.filter(({ h }) => !before?.has(h.key));
+  const startAt = new Map(fresh.map(({ i }, n) => [i, 500 + (before ? n * 140 : (hash(town[i].key) % 1400))]));
+  try { if (town[0]?.status !== "empty") sessionStorage.setItem(MEMORY, JSON.stringify(ready.map(({ h }) => h.key))); } catch { /* As above. */ }
+
+  let hover = -1;
+  const paint = (i: number, on: number) => {
+    const { x, z } = spots[i], [, tall, d] = size[i];
+    for (let k = 0; k < 8; k++) glass.setColorAt(i * 8 + k, color.copy(DARK).lerp(LIT, on));
+    put(glow, i, [x, 0.02, z + d * 0.35], [2.3 * on, 1, 2.1 * on]);
+    const flag = town[i].status === "needs_review" ? (hover === i ? 1.5 : 1) : 0;
+    put(flags, i, [x, tall + 0.72, z], [flag, flag * 1.35, flag]);
+  };
+  const lightAt = (i: number, now: number) => town[i].status !== "ready" ? 0 : calm || !startAt.has(i) ? 1 : Math.min(1, Math.max(0, (now - startAt.get(i)!) / 350));
+  const send = () => { for (const x of [glass, glow, flags]) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
+
+  let turn = narrow ? -0.42 : -0.66, wide = 1, high = 1;
+  const TILT = 0.74;
+  const LABEL = narrow ? 19 : 25;
+  function frame() {
+    world.rotation.y = turn;
+    camera.position.set(0, Math.sin(TILT) * 60, Math.cos(TILT) * 60);
+    camera.lookAt(0, 0, 0);
+    camera.updateMatrixWorld();
+    world.updateMatrixWorld();
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const b of pads) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const y of [0, 1.5]) {
+      p.set(b.x + a * b.w / 2, y, b.z + c * b.d / 2 + (y === 0 && c > 0 ? 1 : 0)).applyMatrix4(world.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
+    }
+    let unit = Math.max((x1 - x0) / wide, (y1 - y0) / high);
+    // City names can stick out past their block, so make room for them as well.
+    for (const g of signs) {
+      p.copy(g.position).applyMatrix4(world.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
+      const half = LABEL * unit * g.userData.ratio / 2;
+      x0 = Math.min(x0, p.x - half); x1 = Math.max(x1, p.x + half); y0 = Math.min(y0, p.y - LABEL * unit / 2);
+    }
+    unit = Math.max((x1 - x0) / wide, (y1 - y0) / high) * 1.04;
+    const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    Object.assign(camera, { left: cx - wide * unit / 2, right: cx + wide * unit / 2, top: cy + high * unit / 2, bottom: cy - high * unit / 2 });
+    camera.updateProjectionMatrix();
+    for (const g of signs) g.scale.set(LABEL * unit * g.userData.ratio, LABEL * unit, 1);
+    renderer.render(scene, camera);
+  }
+  const t0 = performance.now();
+  const lastLight = calm ? 0 : Math.max(0, ...startAt.values()) + 400;
+  let raf = 0;
+  function run() {
+    const now = performance.now() - t0;
+    town.forEach((_, i) => paint(i, lightAt(i, now)));
+    send(); frame();
+    raf = now < lastLight ? requestAnimationFrame(run) : 0;
+  }
+  const redraw = () => { if (!raf) raf = requestAnimationFrame(run); };
+
+  const resize = new ResizeObserver(() => {
+    wide = box.clientWidth || 1; high = box.clientHeight || 1;
+    renderer.setSize(wide, high);
+    redraw();
+  });
+  resize.observe(box);
+  document.fonts?.ready.then(redraw);
+
+  const ray = new THREE.Raycaster(), at = new THREE.Vector2();
+  const find = (e: PointerEvent) => {
+    const b = box.getBoundingClientRect();
+    at.set(((e.clientX - b.left) / b.width) * 2 - 1, 1 - ((e.clientY - b.top) / b.height) * 2);
+    ray.setFromCamera(at, camera);
+    return ray.intersectObjects([walls, roofs, flags])[0]?.instanceId ?? -1;
+  };
+  const show = (i: number, touch: boolean) => {
+    if (i !== hover) { hover = i; redraw(); }
+    if (i < 0) return on.onHover(null, 0, 0, touch);
+    p.copy(spots[i]).setY(size[i][1] + 0.5).applyMatrix4(world.matrixWorld).project(camera);
+    on.onHover(town[i], Math.min(Math.max((p.x + 1) / 2 * wide, 110), wide - 110), Math.max((1 - p.y) / 2 * high, 120), touch);
+  };
+  let drag: { x: number; turn: number; moved: boolean } | null = null;
+  const down = (e: PointerEvent) => { drag = { x: e.clientX, turn, moved: false }; };
+  const move = (e: PointerEvent) => {
+    if (drag && e.buttons) {
+      if (Math.abs(e.clientX - drag.x) > 6 && !drag.moved) { drag.moved = true; box.setPointerCapture(e.pointerId); show(-1, false); }
+      if (drag.moved) { turn = drag.turn + (e.clientX - drag.x) * 0.006; redraw(); }
+      return;
+    }
+    if (e.pointerType === "mouse") { const i = find(e); box.style.cursor = i >= 0 ? "pointer" : "grab"; show(i, false); }
+  };
+  const lift = (e: PointerEvent) => {
+    const wasDrag = drag?.moved;
+    drag = null;
+    if (wasDrag) return;
+    const i = find(e);
+    if (e.pointerType === "mouse") { if (i >= 0) on.onOpen(town[i]); } else show(i, true);
+  };
+  const leave = (e: PointerEvent) => { if (e.pointerType === "mouse") show(-1, false); };
+  const cancel = () => { drag = null; };
+  box.addEventListener("pointerdown", down); box.addEventListener("pointermove", move); box.addEventListener("pointerup", lift);
+  box.addEventListener("pointerleave", leave); box.addEventListener("pointercancel", cancel);
+
+  return {
+    dispose() {
+      cancelAnimationFrame(raf); resize.disconnect();
+      box.removeEventListener("pointerdown", down); box.removeEventListener("pointermove", move); box.removeEventListener("pointerup", lift);
+      box.removeEventListener("pointerleave", leave); box.removeEventListener("pointercancel", cancel);
+      scene.traverse((o) => { const x = o as THREE.Mesh; x.geometry?.dispose(); const mat = x.material as THREE.Material & { map?: THREE.Texture } | undefined; mat?.map?.dispose(); mat?.dispose?.(); });
+      renderer.dispose(); renderer.domElement.remove();
+    },
+  };
+}

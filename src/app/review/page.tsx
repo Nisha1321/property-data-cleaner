@@ -17,8 +17,8 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
   const blanks = issues.filter((i) => i.kind === "missing" && i.suggestion != null).length;
   const place = new Map(houses.map((h) => [h.key, [h.values.city, h.values.state].filter(Boolean).join(", ")]));
   return <>
-    <section className="stack"><h1>{now.length ? `${count(now.length, "question")} only a person can answer` : "Every important question is answered"}</h1>
-      <p className="lead">The most harmful problems come first. Pick a value from a source, type the right one, or leave it blank. You can take back any answer on the house page.</p>
+    <section className="stack dusk"><h1>{now.length ? `${count(now.length, "question")} only a person can answer` : "Every important question is answered"}</h1>
+      <p className="lead">Each answer helps turn a house&rsquo;s lights on. The most harmful problems come first. You can take back any answer on the house page.</p>
       <div className="row" style={{ alignItems: "end" }}><ReviewerName />{blanks > 0 && <AcceptBlanks count={blanks} />}</div></section>
     <nav className="filters" aria-label="Filter questions">
       <Link href="/review" aria-current={!q.kind && !later ? "page" : undefined}>All {now.length}</Link>

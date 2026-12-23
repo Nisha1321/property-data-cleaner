@@ -19,6 +19,8 @@ The same house arrives several times with different prices, misspelled cities, m
 5. **Export** the finished houses. Houses with open questions stay out.
 6. **Sources** shows how tidy each source is, file by file.
 
+The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. The **Guide** page explains every status in plain words.
+
 ## Key decisions
 
 The full list is in the [decision log](docs/DECISION_LOG.md). The top three:

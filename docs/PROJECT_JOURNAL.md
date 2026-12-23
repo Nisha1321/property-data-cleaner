@@ -78,3 +78,13 @@ These were read through automatic summaries of the full text, not page by page.
 5. We tested the live app: the sample file gives 72 houses ready and 48 for a person, the same as our local tests. The imported file was still there after another deploy, and an answer could be saved and taken back.
 6. The database sleeps when nobody uses it. After 8 idle minutes the first visit took 20 seconds, then about half a second a page. It used to show a blank page while it woke up, so we added a message.
 7. A 20-second wait is a bad first impression, so Nisha chose to keep the database awake during the review. That means a minimum of 0.5 capacity units instead of 0, about $1.44 a day from the AWS credit.
+
+## 9. Making it worth looking at
+
+The first design worked but looked like a common dashboard, and Nisha asked for something more creative. We turned the home page into a 3D neighborhood at dusk, grouped by city. Each house is a real house from the data.
+
+- **Lights on** means ready to use. **Dark with an amber marker** means it needs a person. When an answer finishes a house, its lights come on.
+- The picture carries the main number, so a manager can see the state of the data before reading anything.
+- The same information is on the Houses page as a list, for phones, keyboards and screen readers.
+- On the Sources page, each source is a building. Each lit window is a tenth of its rows that arrived with nothing to check.
+- We added a Guide page, because words like "not valid" and "impossible" were not clear enough on their own.

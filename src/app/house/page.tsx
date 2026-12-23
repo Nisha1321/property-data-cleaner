@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Reopen } from "@/components/answers";
+import { HouseArt } from "@/components/house-art";
 import { IssueCard } from "@/components/issue-card";
 import { agreement } from "@/lib/rules/export";
 import { showValue } from "@/lib/rules/row";
@@ -24,7 +25,7 @@ export default async function HousePage({ searchParams }: { searchParams: Promis
   const { key = "" } = await searchParams;
   const { houses, decisions, imports } = await loadState();
   const h = houses.find((x) => x.keys.includes(key));
-  if (!h) return <section className="stack"><h1>This house is not in the data</h1><p>Its file may have been removed. <Link href="/houses">See all houses</Link></p></section>;
+  if (!h) return <section className="stack dusk"><h1>This house is not in the data</h1><p>Its file may have been removed. <Link href="/houses">See all houses</Link></p></section>;
   const matches = decisions.filter((d) => d.kind === "match" && d.target.split(" <> ").some((k) => h.keys.includes(k)));
   const history = [...h.decisions, ...matches].sort((a, b) => b.id - a.id);
   const lastMatch = new Map(matches.map((d) => [d.target, d]));
@@ -36,9 +37,9 @@ export default async function HousePage({ searchParams }: { searchParams: Promis
     return s.sources.length === h.sources.length && s.sources.length > 1 ? `All ${s.sources.length} sources` : s.sources.join(", ");
   };
   return <>
-    <section className="stack"><h1>{h.address}</h1><p className="lead">{h.values.city ?? "City unclear"}, {h.values.state} {h.values.zip}. {h.rows.length} {h.rows.length === 1 ? "record" : "records"}, {agreement(h)}.</p>
+    <section className="dusk with-art"><div className="stack"><h1>{h.address}</h1><p className="lead">{h.values.city ?? "City unclear"}, {h.values.state} {h.values.zip}. {h.rows.length} {h.rows.length === 1 ? "record" : "records"}, {agreement(h)}.</p>
       <div className="row"><span className={`tag ${h.status}`}>{h.status === "ready" ? "Ready to use" : h.status === "rejected" ? "Rejected" : "Needs a person"}</span>
-        {h.rejected && <><span>{h.rejected.note}</span><Reopen kind="house" target={h.key} field={null} label="Bring it back" /></>}</div></section>
+        {h.rejected && <><span>{h.rejected.note}</span><Reopen kind="house" target={h.key} field={null} label="Bring it back" /></>}</div></div><HouseArt status={h.status} /></section>
     {h.issues.length > 0 && <section className="stack">{h.issues.map((i) => <IssueCard key={i.id} issue={i} />)}</section>}
     <section className="sheet stack"><h2>Trusted values</h2><table><thead><tr><th>Field</th><th>Value</th><th>Who says so</th></tr></thead><tbody>
       {HOUSE_FIELDS.map((f) => <tr key={f}><td>{FIELD_LABELS[f]}</td><td><b>{showValue(f, h.values[f])}</b></td><td>{said(f)}{h.fields[f].decidedBy && f !== "city" && f !== "state" && <> <Reopen kind="field" target={h.key} field={f} label="Take back" /></>}</td></tr>)}</tbody></table></section>
