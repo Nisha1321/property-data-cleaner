@@ -76,4 +76,4 @@ These were read through automatic summaries of the full text, not page by page.
 3. The first deploy showed an error page, as expected, because no database was connected yet.
 4. We connected the database in Vercel, which adds the connection settings on its own, and deployed again.
 5. We tested the live app: the sample file gives 72 houses ready and 48 for a person, the same as our local tests. The imported file was still there after another deploy, and an answer could be saved and taken back.
-6. The database sleeps when nobody uses it. The first visit showed a blank page while it woke up, so we added a message.
+6. The database sleeps when nobody uses it. After 8 idle minutes the first visit took 20 seconds, then about half a second a page. It used to show a blank page while it woke up, so we added a message.
