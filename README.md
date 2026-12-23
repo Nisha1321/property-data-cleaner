@@ -6,6 +6,8 @@ For property teams who get the same house from five sources and don't know whose
 **Track:** 3, Messy Property Data
 **Video walkthrough:** TODO
 
+![The home page: a 3D neighborhood where lit houses are ready to use](docs/images/home.png)
+
 ## The problem
 
 The same house arrives several times with different prices, misspelled cities, missing ZIPs and typed-in mistakes. Every team keeps its own spreadsheet, so meetings start with an argument about whose numbers are right.
@@ -14,12 +16,12 @@ The same house arrives several times with different prices, misspelled cities, m
 
 1. **Import** a CSV, or click **Use the sample file**. You see a full report before anything is added.
 2. **Add this file.** Safe mistakes are fixed by rules, and repeat records are joined into one house.
-3. **Review** the questions only a person can answer, most harmful first. Pick a source's value, type one, leave it blank, or reject the house.
+3. **Review** the questions only a person can answer, most harmful first. Pick a source's value, type one, leave it blank, or reject the house. It works from the keyboard, and the last answer can be taken back in one click.
 4. **Open any house** to see what each source sent, what was changed and why, and who decided what. Any answer can be taken back.
 5. **Export** the finished houses. Houses with open questions stay out.
 6. **Sources** shows how tidy each source is, file by file.
 
-The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. The **Guide** page explains every status in plain words.
+The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. Three buttons under it show the data as it arrived, after the rules, and now. The **Guide** page explains every status in plain words.
 
 ## Key decisions
 
@@ -61,6 +63,8 @@ The tables are created on the first visit.
 
 - `npm test` checks the cleaning, date, matching, decision, counting and export rules.
 - `npm run accuracy` puts known mistakes into clean data and reports what was caught, missed or wrongly flagged. [Latest result](docs/ACCURACY.md).
+
+GitHub runs the type check and the tests on every push.
 
 ## How it was made
 

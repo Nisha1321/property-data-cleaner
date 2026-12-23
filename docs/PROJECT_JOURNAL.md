@@ -97,3 +97,18 @@ Nisha then said the top was good but the numbers below it were still plain. So t
 - **Bars instead of a table.** The biggest problems are seen first, and each open one links to its questions. The full table is still there, one click away.
 
 While checking this, we found that "as it arrived" was showing tidied numbers, `2,282` instead of `2282`. It now shows the exact text from the file, and a test checks that.
+
+## 10. A last round before sending
+
+We compared the app with other tools that ask people to review data. The good ones let a person work without the mouse and fix a slip right away. Ours did neither, so we added both:
+
+- **Keyboard answers** on the Review page. The keys are shown on the buttons.
+- **Take back** appears for a few seconds after every answer. Before this, a person had to find the house page.
+
+Nisha asked for a Christmas look, since the project is sent two days before Christmas. It had to say something true about the data, not only decorate it:
+
+- **Colored bulbs** hang only on houses that are ready.
+- **The town tree has 20 bulbs**, one for each twentieth of the houses. Its star lights when every house is ready.
+- It runs from December 1 to January 6 and then goes away by itself. One click turns it off.
+
+Reading the repo as a stranger would, we also found that the README linked to an AI history folder that did not exist. It does now.

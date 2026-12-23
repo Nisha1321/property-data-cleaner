@@ -6,7 +6,7 @@ import { OutcomeBoard } from "@/components/outcome-board";
 import { buildReport } from "@/lib/rules/report";
 import { loadState } from "@/lib/store";
 import { FIELD_LABELS } from "@/lib/rules/types";
-import { count, KIND_LABELS, pickStory, stagesOf } from "@/lib/view";
+import { count, isHoliday, KIND_LABELS, pickStory, stagesOf } from "@/lib/view";
 
 const NAMES = { ready: "Ready to use", needs_review: "Needs a person", rejected: "Rejected" } as const;
 /** An unlit street for the first visit, before any file is imported. */
@@ -17,7 +17,7 @@ export default async function Overview() {
   if (!live.length) return <>
     <section className="dusk hero"><div className="stack"><h1>Turn the lights on</h1>
       <p className="lead">Every house here starts dark, because nobody knows which numbers to trust. Import listings from any source. When a house&rsquo;s data is safe to use, its lights come on.</p></div>
-      <Neighborhood town={EMPTY} live={false} label="A street of dark houses, waiting for data" /></section>
+      <Neighborhood town={EMPTY} live={false} holiday={isHoliday()} label="A street of dark houses, waiting for data" /></section>
     <section className="sheet stack"><h2>Import a file</h2><ImportForm sample /></section></>;
 
   const report = buildReport(rows, houses, issues, decisions);
@@ -32,7 +32,7 @@ export default async function Overview() {
         <a className={`btn${h.needsReview ? "" : " main"}`} href="/api/export">Export {count(h.ready, "ready house")}</a></div>
       <div className="row key-row">{([["ready", h.ready], ["needs_review", h.needsReview], ["rejected", h.rejected]] as const).map(([s, n]) =>
         <Link key={s} className="key" href={`/houses?status=${s}`}><i className={`lot ${s}`} />{NAMES[s]} {n}</Link>)}</div></div>
-      {houses.length <= 600 ? <Neighborhood label={`A neighborhood of ${h.total} houses: ${h.ready} with lights on, ${h.needsReview} dark. The Houses page lists them all.`} town={houses.map((x) => ({
+      {houses.length <= 600 ? <Neighborhood holiday={isHoliday()} label={`A neighborhood of ${h.total} houses: ${h.ready} with lights on, ${h.needsReview} dark. The Houses page lists them all.`} town={houses.map((x) => ({
         key: x.key, address: x.address, city: String(x.values.city ?? "City unclear"), type: String(x.values.property_type ?? ""), status: x.status, stages: stages.get(x.key)!,
         note: x.status !== "needs_review" ? NAMES[x.status] : x.issues.filter((i) => i.blocking).map((i) => i.field ? `${FIELD_LABELS[i.field]}: ${KIND_LABELS[i.kind].toLowerCase()}` : KIND_LABELS[i.kind]).slice(0, 2).join(". "),
       }))} /> : <p>There are too many houses to draw. <Link href="/houses">See them as a list</Link></p>}

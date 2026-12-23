@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AcceptBlanks, ReviewerName } from "@/components/answers";
+import { Queue } from "@/components/queue";
 import { IssueCard } from "@/components/issue-card";
 import type { IssueKind } from "@/lib/rules/houses";
 import { loadState } from "@/lib/store";
@@ -25,8 +26,8 @@ export default async function Review({ searchParams }: { searchParams: Promise<{
       {kinds.map((k) => <Link key={k} href={`/review?kind=${k}`} aria-current={q.kind === k && !later ? "page" : undefined}>{KIND_LABELS[k]} {now.filter((i) => i.kind === k).length}</Link>)}
       <Link href="/review?later=1" aria-current={later ? "page" : undefined}>Can wait {issues.length - now.length}</Link>
     </nav>
-    <section className="stack">{shown.slice(0, PAGE).map((i) => <IssueCard key={i.id} issue={i} place={place.get(i.houseKey) ?? ""} />)}
+    <Queue>{shown.slice(0, PAGE).map((i) => <IssueCard key={i.id} issue={i} place={place.get(i.houseKey) ?? ""} />)}
       {!shown.length && <p>Nothing here. {now.length ? <Link href="/review">See all questions</Link> : <a href="/api/export">Export the clean data</a>}</p>}
-      {shown.length > PAGE && <p className="hint">Showing {PAGE} of {shown.length}. More appear as you answer.</p>}</section>
+      {shown.length > PAGE && <p className="hint">Showing {PAGE} of {shown.length}. More appear as you answer.</p>}</Queue>
   </>;
 }

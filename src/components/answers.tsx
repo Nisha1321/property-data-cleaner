@@ -29,18 +29,18 @@ export function Answers({ issue, labels, fieldLabel }: { issue: Issue; labels: R
   const swap = (m: "" | "edit" | "reject") => { setMode(m); setText(""); setError(null); };
 
   if (issue.pair) return <div className="stack"><div className="row">
-    <button className="btn main" disabled={busy} onClick={() => post({ kind: "match", target: issue.pair!.target, action: "same" })}>Same house</button>
-    <button className="btn" disabled={busy} onClick={() => post({ kind: "match", target: issue.pair!.target, action: "different" })}>Different houses</button>
+    <button className="btn main" data-key="1" disabled={busy} onClick={() => post({ kind: "match", target: issue.pair!.target, action: "same" })}>Same house</button>
+    <button className="btn" data-key="2" disabled={busy} onClick={() => post({ kind: "match", target: issue.pair!.target, action: "different" })}>Different houses</button>
   </div>{error && <p className="error" role="alert">{error.message}</p>}</div>;
 
   const choices = issue.options.length ? issue.options : issue.suggestion != null ? [{ value: issue.suggestion, sources: [] }] : [];
   return <div className="stack">
     {mode === "" && <div className="opts">
-      {choices.map((o) => <button key={String(o.value)} className={`btn${o.value === issue.suggestion ? " main" : ""}`} disabled={busy} onClick={() => field("accept", o.value)}>
+      {choices.map((o, n) => <button key={String(o.value)} data-key={n + 1} className={`btn${o.value === issue.suggestion ? " main" : ""}`} disabled={busy} onClick={() => field("accept", o.value)}>
         <b>{issue.kind === "unusual" ? "Keep" : "Use"} {labels[String(o.value)] ?? String(o.value)}</b>{o.sources.length > 0 && <span>{o.sources.join(", ")}</span>}</button>)}
       <div className="row">
-        <button className="btn" disabled={busy} onClick={() => swap("edit")}>Type a value</button>
-        <button className="btn" disabled={busy} onClick={() => field("unknown")}>Leave it blank</button>
+        <button className="btn" data-key="t" disabled={busy} onClick={() => swap("edit")}>Type a value</button>
+        <button className="btn" data-key="b" disabled={busy} onClick={() => field("unknown")}>Leave it blank</button>
         <button className="btn plain" disabled={busy} onClick={() => swap("reject")}>Reject this house</button>
       </div>
     </div>}

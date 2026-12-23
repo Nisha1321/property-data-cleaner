@@ -10,6 +10,10 @@ const WALLS = ["#e6dcc4", "#c3d3e0", "#dfcdb0", "#bccfc0"];
 const ROOFS = ["#a0523e", "#4a6592", "#7d6350", "#4a7d76"];
 const DARK = new THREE.Color("#16203a");
 const LIT = new THREE.Color("#ffd98a");
+const BULBS = ["#ff5d5d", "#5fe08a", "#ffd257", "#6db7ff"];
+/** Bulbs on the town tree. Each one is a twentieth of the houses. */
+const TREE = 20;
+const BIG = 1.6;
 const MEMORY = "houses-with-lights-on";
 /** Width, height and depth by home type, so the shape says something too. */
 const SHAPE: Record<string, [number, number, number]> = { townhouse: [0.68, 1.12, 0.86], duplex: [1.14, 0.62, 0.84] };
@@ -39,7 +43,7 @@ function sign(text: string) {
   const font = '650 44px "Public Sans Variable", system-ui, sans-serif';
   x.font = font;
   c.width = Math.ceil(x.measureText(text).width) + 24; c.height = 64;
-  x.font = font; x.fillStyle = "#fff"; x.textBaseline = "middle"; x.fillText(text, 12, 34);
+  x.font = font; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 9; x.strokeStyle = "#1f3059"; x.strokeText(text, 12, 34); x.fillStyle = "#fff"; x.fillText(text, 12, 34);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
@@ -48,7 +52,7 @@ function sign(text: string) {
   return s;
 }
 
-export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene {
+export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter = false): Scene {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   box.append(renderer.domElement);
@@ -72,6 +76,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
   const signs: THREE.Sprite[] = [];
   const pads: { x: number; z: number; w: number; d: number }[] = [];
   let z = 0, right = 0;
+  const end = { x: 0, z: 0, d: 0 };
   for (let r = 0; r < blocks.length; r += across) {
     let x = 0, deep = 0;
     for (const [name, list] of blocks.slice(r, r + across)) {
@@ -83,6 +88,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
       if (name) { const s = sign(name); s.position.set(x + w / 2, 0.15, z + d + 0.72); s.center.set(0.5, 0.5); signs.push(s); world.add(s); }
       x += w + 0.8; deep = Math.max(deep, d);
     }
+    Object.assign(end, { x: x - 0.8, z, d: deep });
     right = Math.max(right, x - 0.8); z += deep + 1.5;
   }
   const mid = new THREE.Vector3(right / 2, 0, (z - 1.5) / 2);
@@ -97,7 +103,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
   const cube = new THREE.BoxGeometry(1, 1, 1);
   const lambert = (c = "#fff") => new THREE.MeshLambertMaterial({ color: c });
 
-  const ground = many(cube, lambert("#4d7a72"), pads.length);
+  const ground = many(cube, lambert(winter ? "#7f98bb" : "#4d7a72"), pads.length);
   pads.forEach((b, i) => put(ground, i, [b.x, -0.1, b.z], [b.w, 0.2, b.d]));
   const walls = many(cube, lambert(), town.length), roofs = many(gable(), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), town.length);
   const glass = many(cube, new THREE.MeshBasicMaterial(), town.length * 8), doors = many(cube, lambert("#5a3b2e"), town.length);
@@ -122,6 +128,48 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     put(trees, i, [x + CELL.x / 2, 0.31, z - 0.62], n % 3 ? [0, 0, 0] : [1, 0.8 + (n % 5) / 10, 1]);
   });
 
+  // The winter look: snow on every roof, colored bulbs on ready houses, and a town tree that fills up with them.
+  const caps = winter ? many(gable(), new THREE.MeshLambertMaterial({ color: "#f3f7ff", side: THREE.DoubleSide }), town.length) : null;
+  const tips = winter ? many(new THREE.ConeGeometry(0.12, 0.36, 6), lambert("#f3f7ff"), town.length) : null;
+  const bulbs = winter ? many(new THREE.SphereGeometry(0.052, 6, 5), new THREE.MeshBasicMaterial(), town.length * 6) : null;
+  town.forEach((h, i) => {
+    const { x, z } = spots[i], [w, tall, d] = size[i], n = hash(h.key), f = 0.72;
+    if (h.status !== "rejected") caps && put(caps, i, [x, tall + 0.36 * (1 - f) + 0.02, z], [(w + 0.14) * 1.01, 0.36 * f, (d + 0.16) * f]);
+    else caps && put(caps, i, [x, 0, z], [0, 0, 0]);
+    const grow = 0.8 + (n % 5) / 10;
+    tips && put(tips, i, [x + CELL.x / 2, 0.31 + 0.15 * grow, z - 0.62], n % 3 ? [0, 0, 0] : [1, grow, 1]);
+    for (let k = 0; k < 6; k++) bulbs?.setColorAt(i * 6 + k, color.set(BULBS[(n + k) % 4]));
+  });
+  let ornaments: THREE.InstancedMesh | null = null, star: THREE.Mesh | null = null;
+  const tree = new THREE.Vector3(end.x + 2.5 - mid.x, 0, end.z + end.d / 2 - mid.z);
+  if (winter && right - end.x > 4) {
+    const layers = many(new THREE.ConeGeometry(1, 1, 10), lambert(), 3), snow = many(new THREE.ConeGeometry(1, 1, 10), lambert("#f3f7ff"), 3);
+    [[1.02, 1.15, 0.72], [0.74, 1, 1.38], [0.46, 0.95, 2.02]].forEach(([r, tall, y], i) => {
+      put(layers, i, [tree.x, y * BIG, tree.z], [r * BIG, tall * BIG, r * BIG]);
+      layers.setColorAt(i, color.set(["#26604b", "#33805f", "#43976f"][i]));
+      put(snow, i, [tree.x, (y + tall * 0.33) * BIG, tree.z], [r * 0.37 * BIG, tall * 0.37 * BIG, r * 0.37 * BIG]);
+    });
+    const base = many(cube, lambert("#7f98bb"), 1);
+    put(base, 0, [tree.x, -0.1, tree.z], [3.2, 0.2, 3.2]);
+    ornaments = many(new THREE.SphereGeometry(0.15, 8, 6), new THREE.MeshBasicMaterial(), TREE);
+    star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32), new THREE.MeshBasicMaterial({ color: "#5b6a8c" }));
+    star.position.set(tree.x, 2.68 * BIG, tree.z);
+    world.add(star);
+  }
+  /** Fills the tree from the bottom. The star lights only when every house is ready. */
+  const trim = (share: number) => {
+    if (!ornaments || !star) return;
+    const lit = share >= 1 ? TREE : Math.min(TREE - 1, Math.round(share * TREE));
+    for (let k = 0; k < TREE; k++) {
+      const up = k / TREE, a = k * 2.4, y = 0.42 + up * 1.95, r = 0.9 - up * 0.68;
+      put(ornaments, k, [tree.x + Math.cos(a) * r * BIG, y * BIG, tree.z + Math.sin(a) * r * BIG], [1, 1, 1]);
+      ornaments.setColorAt(k, color.set(k < lit ? BULBS[k % 4] : "#33436b"));
+    }
+    ornaments.instanceMatrix.needsUpdate = true;
+    if (ornaments.instanceColor) ornaments.instanceColor.needsUpdate = true;
+    (star.material as THREE.MeshBasicMaterial).color.set(share >= 1 ? "#ffe08a" : "#5b6a8c");
+  };
+
   // Lights on means the house is ready. Houses finished since the last visit come on one by one.
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let before: Set<string> | null = null;
@@ -135,7 +183,8 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
 
   let hover = -1;
   const paint = (i: number, on: number) => {
-    const { x, z } = spots[i], [, tall, d] = size[i];
+    const { x, z } = spots[i], [w, tall, d] = size[i];
+    if (bulbs) for (let k = 0; k < 6; k++) put(bulbs, i * 6 + k, [x + (k / 5 - 0.5) * (w + 0.08), tall - 0.02 - (k % 2) * 0.04, z + d / 2 + 0.1], [on, on, on]);
     for (let k = 0; k < 8; k++) glass.setColorAt(i * 8 + k, color.copy(DARK).lerp(LIT, on));
     put(glow, i, [x, 0.02, z + d * 0.35], [2.3 * on, 1, 2.1 * on]);
     const h = town[i], n = hash(h.key), gone = h.status === "rejected";
@@ -144,7 +193,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     const flag = step > 0 && !gone && h.status !== "empty" && !h.stages[step] ? (hover === i ? 1.5 : 1) : 0;
     put(flags, i, [x, tall + 0.72, z], [flag, flag * 1.35, flag]);
   };
-  const send = () => { for (const x of [glass, glow, flags, walls, roofs]) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
+  const send = () => { for (const x of [glass, glow, flags, walls, roofs, bulbs]) if (x) { x.instanceMatrix.needsUpdate = true; if (x.instanceColor) x.instanceColor.needsUpdate = true; } };
 
   let drag: { x: number; turn: number; moved: boolean } | null = null;
   let near = -1;
@@ -163,7 +212,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
     camera.updateMatrixWorld();
     world.updateMatrixWorld();
     let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    const shown = near < 0 ? pads : [pads[near]];
+    const shown = near >= 0 ? [pads[near]] : star ? [...pads, { x: tree.x, z: tree.z, w: 3.6, d: 3.6 }] : pads;
     for (const b of shown) for (const a of [-1, 1]) for (const c of [-1, 1]) for (const y of [0, 1.5]) {
       p.set(b.x + a * b.w / 2, y, b.z + c * b.d / 2 + (y === 0 && c > 0 ? 1 : 0)).applyMatrix4(world.matrixWorld).applyMatrix4(camera.matrixWorldInverse);
       x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
@@ -210,6 +259,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers): Scene
       }
       paint(i, light[i]);
     });
+    trim(town.length ? light.reduce((a, b) => a + b, 0) / town.length : 0);
     send();
     busy = frame(dt) || busy;
     raf = busy ? requestAnimationFrame(run) : 0;

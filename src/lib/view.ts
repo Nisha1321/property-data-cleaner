@@ -46,3 +46,9 @@ export function pickStory(houses: House[]) {
     }),
   };
 }
+
+/** The winter look runs from December 1 to January 6, then goes away by itself. */
+export function isHoliday(today = new Date()): boolean {
+  const [month, day] = [today.getUTCMonth() + 1, today.getUTCDate()];
+  return month === 12 || (month === 1 && day <= 6);
+}
