@@ -30,6 +30,6 @@ export function Queue({ children }: { children: React.ReactNode }) {
     return () => { removeEventListener("keydown", key); watch.disconnect(); };
   }, []);
   return <section ref={box} className={`stack queue ${on ? "keys" : ""}`}>
-    <p className="hint keys-hint">Faster with the keyboard: <kbd>J</kbd> next, <kbd>K</kbd> back, <kbd>1</kbd> use the first value, <kbd>T</kbd> type, <kbd>B</kbd> blank, <kbd>U</kbd> take back</p>
+    <p className="hint keys-hint">You can also use the keyboard. Press <kbd>J</kbd> for the next question and <kbd>K</kbd> for the one before. Then <kbd>1</kbd> uses the first value, <kbd>T</kbd> types a value, <kbd>B</kbd> leaves it blank, and <kbd>U</kbd> takes back your last answer.</p>
     {children}</section>;
 }
