@@ -69,7 +69,9 @@ These were read through automatic summaries of the full text, not page by page.
 | The page was too wide on phones | Phone-size screenshots | Fixed |
 | A test expected the wrong text | The test failed, and the app was right | Fixed the test |
 
-## 8. Where it stands
+## 8. Going online
 
-- Working: import with preview, rules, matching, review queue, history, source scores, export, tests, accuracy test.
-- Next: put it online, test the live link on a phone, record the video.
+1. Nisha gave Vercel access to this repo on GitHub, and approved a new AWS account on the free plan.
+2. We created the Aurora database in N. Virginia, the same region the app runs in, so the two are close together.
+3. The first deploy showed an error page, as expected, because no database was connected yet.
+4. We connected the database in Vercel, which adds the connection settings on its own, and deployed again.
