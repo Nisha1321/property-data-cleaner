@@ -201,7 +201,8 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter
   const halo = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.9, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: "#fff", transparent: true, opacity: 0.9 }));
   halo.visible = false;
   world.add(halo);
-  let turn = narrow ? -0.42 : -0.66, wide = 1, high = 1;
+  let turn = narrow ? -0.42 : -0.66, wide = box.clientWidth || 1, high = box.clientHeight || 1;
+  renderer.setSize(wide, high);
   const TILT = 0.74;
   const LABEL = narrow ? 19 : 25;
   /** Draws once. Returns true while the camera is still on its way. */
@@ -275,6 +276,8 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter
   const resize = new ResizeObserver(() => {
     wide = box.clientWidth || 1; high = box.clientHeight || 1;
     renderer.setSize(wide, high);
+    // A new size is not a camera move, so jump to it.
+    eye.set = false;
     redraw();
   });
   resize.observe(box);
