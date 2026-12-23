@@ -6,7 +6,7 @@ For property teams who get the same house from five sources and don't know whose
 
 **Live URL:** https://property-data-cleaner.vercel.app
 **Track:** 3, Messy Property Data
-**Video walkthrough:** TODO
+**Video walkthrough:** https://www.loom.com/share/f406c01bb10a4f80b2c0e557ca58157a
 
 ![The home page: a 3D neighborhood where lit houses are ready to use](docs/images/home.png)
 

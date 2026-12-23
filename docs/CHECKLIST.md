@@ -4,7 +4,6 @@ Every point in the [challenge](https://github.com/manpow/intern-build-challenge)
 
 ## Still to do
 
-- [ ] Video walkthrough, 3 to 5 minutes, with the link in the README
 - [ ] Share links for the Claude and ChatGPT chats in [ai-history](ai-history/README.md)
 - [ ] AI log: one sentence on what I would not trust AI to do on a team
 - [ ] Final read of the decision log and AI log
@@ -19,6 +18,7 @@ Every point in the [challenge](https://github.com/manpow/intern-build-challenge)
 - [x] Tests for the main rules: 75, run on GitHub for every push
 - [x] A public repo with a README a stranger can follow
 - [x] AI log and decision log, except the points above
+- [x] Video walkthrough of 4 minutes 58 seconds, linked in the README
 
 ## Needed on track 3
 
