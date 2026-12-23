@@ -2,7 +2,7 @@
 
 For property teams who get the same house from five sources and don't know whose numbers to trust.
 
-**Live URL:** TODO
+**Live URL:** https://property-data-cleaner.vercel.app
 **Track:** 3, Messy Property Data
 **Video walkthrough:** TODO
 
@@ -70,6 +70,7 @@ See the [AI log](docs/AI_LOG.md) and the [AI history](docs/ai-history).
 
 ## Known limitations
 
+- The database sleeps when nobody uses it, so the first visit after a quiet spell is slow.
 - A wrong value that looks normal, such as 4 beds instead of 3, can only be caught if another source disagrees.
 - A typo in the house number makes a separate house. Guessing there would risk joining neighbors.
 - The app checks whether values are possible and consistent. It cannot prove that they are true.

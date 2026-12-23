@@ -76,3 +76,4 @@ details summary { cursor: pointer; font-weight: 650; color: var(--blue); min-hei
   table.cards td[data-l]::before { content: attr(data-l) " "; color: var(--soft); font-weight: 400; } table.cards td.zero { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) { .btn, .nav a { transition: background .12s, color .12s; } }
+.late { animation: late 0s 1.5s both; } @keyframes late { from { visibility: hidden; } to { visibility: visible; } }

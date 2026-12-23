@@ -11,7 +11,7 @@ export default async function Preview({ params }: { params: Promise<{ id: string
   const rejected = p.rows.filter((x) => x.rejected);
   return <>
     <section className="stack"><h1>{r.totals.open ? `${count(r.totals.open, "problem")} in this file ${r.totals.open === 1 ? "needs" : "need"} a person` : "This file needs no review"}</h1>
-      <p className="lead">{info.filename} has {count(r.rows.received, "row")} about {count(r.houses.total, "house")}. Adding it brings in {count(p.newHouses, "new house")} and adds evidence to {p.updatedHouses} you already have.
+      <p className="lead">{info.filename} has {count(r.rows.received, "row")} about {count(r.houses.total, "house")}. Adding it brings in {count(p.newHouses, "new house")}{p.updatedHouses > 0 && ` and adds records to ${count(p.updatedHouses, "house")} you already have`}.
         {p.reopened > 0 && ` It disagrees with ${count(p.reopened, "value")} a person approved. Approved values stay, and the review page will ask again.`}</p>
       <ImportActions id={info.id} mode="preview" /></section>
     <section className="sheet stack"><h2>What we found</h2><ProblemTable report={r} before /></section>

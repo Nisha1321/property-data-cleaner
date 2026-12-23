@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { cache } from "react";
 import { db, ready, tx } from "./db";
 import { MAX_ROWS, parseFile } from "./rules/csv";
 import { buildHouses, type House, type Issue } from "./rules/houses";
@@ -44,13 +45,13 @@ async function loadDecisions(): Promise<Decision[]> {
 
 export interface State { imports: ImportInfo[]; rows: CleanRow[]; decisions: Decision[]; houses: House[]; issues: Issue[] }
 
-/** Everything on screen comes from here: raw rows plus human decisions, worked out fresh each time. */
-export async function loadState(): Promise<State> {
+/** Everything on screen comes from here: raw rows plus human decisions, worked out fresh once per page. */
+export const loadState = cache(async (): Promise<State> => {
   await ready();
   const imports = await listImports();
   const [rows, decisions] = await Promise.all([loadRows(imports.filter((i) => i.status === "confirmed").reverse()), loadDecisions()]);
   return { imports, rows, decisions, ...buildHouses(rows, decisions) };
-}
+});
 
 export async function createPreview(text: string, filename: string, defaultSource: string): Promise<number> {
   await ready();
