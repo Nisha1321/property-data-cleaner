@@ -2,7 +2,7 @@
 
 ## Tools I used
 
-- **Claude** for comparing the tracks, studying the data, reading research, planning, writing the code and tests, and drafting these documents.
+- **Claude** for comparing the tracks, studying the data, reading research, planning, writing the code and tests, setting up GitHub, Vercel and AWS in my browser with my approval, and drafting these documents.
 - **ChatGPT** as a second reviewer. It criticized the plan twice before any code was written.
 
 Planning, data checks and both reviews happened on December 22 before my 24 hours started. The code was written after.
