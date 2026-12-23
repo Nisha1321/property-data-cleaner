@@ -1,0 +1,75 @@
+# Project Journal
+
+What we did, in order, and why. "We" is Nisha, who asked the questions and made the decisions, and Claude, who did the research, code and first drafts. ChatGPT reviewed the plan.
+
+## 1. Choosing the track
+
+| Track | Good | Not so good |
+| --- | --- | --- |
+| 1. Investor Marketplace | Fastest to finish, simple math | Easy for AI, so harder to stand out |
+| 2. Agent Pipeline | Useful and easy to show | Looks like a common deal board, and the data has to be invented |
+| 3. Messy Property Data | Real data problems, results can be measured | Hardest to get right |
+
+**Nisha chose Track 3** because she had not worked on a data-cleaning project before and wanted new skills, not a repeat of earlier work. Claude had suggested Track 1 as the safer choice.
+
+## 2. Questions that shaped the rules
+
+| Question | What we tested or read | Rule |
+| --- | --- | --- |
+| Should a house need 3 sources to be accepted? | Most houses in the file have only one | Accept one source, but say "1 source only" |
+| Should blanks be filled in? | Filling with estimates can distort data | Never fill in silently. Suggest, and let a person accept |
+| Who is the "person"? | | A data reviewer at the company, using the review page |
+| Can we look houses up online? | The challenge says all addresses are invented | Not for this data. Next step for real data |
+| Can a source be fully trusted? | No source in the file was free of problems | Score each source, never trust or reject it completely |
+| Can we detect fake listings? | Studies use photos, descriptions and known fakes. This file has none | Say "unusual", never "fake" |
+
+## 3. What the data showed
+
+- 187 rows describe 120 houses.
+- 24 property IDs point to more than one address, so IDs cannot be used to match.
+- Up to 11 different addresses share the same city, year, lot size and estimates, so matching on details would join different houses.
+- Dates with dashes put the day first, and dates with slashes put the month first. The file proves it.
+- Sources disagree on price for only 3 houses.
+
+## 4. Research we used
+
+| Paper | Idea | What we did with it |
+| --- | --- | --- |
+| [Li 2016, A Survey on Truth Discovery](https://doi.org/10.1145/2897350.2897352) | Learn how reliable each source is from the data | A simple score per source. The full method needs more disagreements than this file has |
+| [Dong 2009, Integrating Conflicting Data](https://doi.org/10.14778/1687627.1687690) | Sources that share the same mistake may be copying | Not built. We found no such case in the file |
+| [Elmagarmid 2007, Duplicate Record Detection](https://doi.org/10.1109/TKDE.2007.250581) | Tidy addresses first, and send unclear pairs to a person | Three answers: same, different, not sure |
+| [FADAML 2025](https://doi.org/10.48550/arXiv.2501.10848) (preprint) | Compare the price with an expected price | Flag a price far from the after-repair value |
+| [Mohd Amin 2024](https://doi.org/10.7717/peerj-cs.2019) | Group listings to find fakes | Not used. Low prices are normal for houses that need work |
+
+These were read through automatic summaries of the full text, not page by page.
+
+## 5. Reviews before building
+
+- **ChatGPT review 1:** no-go on the first plan, go on a smaller one. It wanted wrong merges at the top of the queue, evidence instead of trust labels, and clear counts. We agreed.
+- **We disagreed on two points.** It wanted to cut the accuracy test and the source scores. We kept small versions of both.
+- **ChatGPT review 2:** conditional go. It agreed with keeping both and gave 8 tricky test cases. All 8 are now covered by tests.
+
+## 6. Choosing the database
+
+| Option | Why or why not |
+| --- | --- |
+| Neon | Works well, but Nisha had already used it |
+| Supabase | Free projects pause after a week without use |
+| Snowflake | Made for large analysis, not many small saves. The trial ends after 30 days |
+| MongoDB | Also used before, and this data has a fixed shape that suits tables |
+| **Amazon Aurora PostgreSQL** | **Chosen.** New to Nisha, runs on AWS, and is still Postgres |
+
+## 7. What went wrong, and how we found it
+
+| Problem | How we found it | Fix |
+| --- | --- | --- |
+| Claude called `02-04-2026` unclear | Looked at all dates with dashes together | The app learns the order from each file |
+| Claude counted 124 houses, then 121 | "Lane" and "Ln" were still counted as different | The real count is 120, now checked by a test |
+| The app said "sources agree" when they did not | Looked at the screens | Fixed, with a test |
+| The page was too wide on phones | Phone-size screenshots | Fixed |
+| A test expected the wrong text | The test failed, and the app was right | Fixed the test |
+
+## 8. Where it stands
+
+- Working: import with preview, rules, matching, review queue, history, source scores, export, tests, accuracy test.
+- Next: put it online, test the live link on a phone, record the video.

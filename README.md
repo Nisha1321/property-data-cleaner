@@ -29,7 +29,8 @@ The full list is in the [decision log](docs/DECISION_LOG.md). The top three:
 
 ## Architecture
 
-- **Next.js and TypeScript** on Vercel, **Postgres** on Neon. Expected cost at this scale: $0 a month on free plans.
+- **Next.js and TypeScript** on Vercel, **Amazon Aurora PostgreSQL** on AWS. Expected cost at this scale: $0 while the $100 of AWS starter credit lasts (up to six months).
+- **No database password.** Vercel proves who it is to AWS, and AWS signs a login token that lasts 15 minutes.
 - `src/lib/rules/` holds all the rules as plain functions with no database or screen code, so they are easy to test.
 - `src/lib/store.ts` loads raw rows and answers, runs the rules, and saves new answers.
 - Three tables: `imports`, `raw_rows`, `decisions`. Answers are only added, never edited.
@@ -58,6 +59,10 @@ The tables are created on the first visit.
 
 - `npm test` checks the cleaning, date, matching, decision, counting and export rules.
 - `npm run accuracy` puts known mistakes into clean data and reports what was caught, missed or wrongly flagged. [Latest result](docs/ACCURACY.md).
+
+## How it was made
+
+The [project journal](docs/PROJECT_JOURNAL.md) covers the research, the rules, what we chose, what we dropped and why.
 
 ## AI usage
 

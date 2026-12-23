@@ -12,7 +12,11 @@
     "accuracy": "tsx scripts/accuracy.ts"
   },
   "dependencies": {
+    "@aws-sdk/rds-signer": "^3.1196.0",
     "@fontsource-variable/public-sans": "^5.3.1",
+    "@vercel/functions": "^4.0.7",
+    "@vercel/oidc-aws-credentials-provider": "^4.0.7",
+    "aws-ssl-profiles": "^1.1.2",
     "next": "^16.5.3",
     "papaparse": "^5.7.2",
     "pg": "^8.23.1",

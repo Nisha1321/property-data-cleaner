@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { pool, ready, tx } from "./db";
+import { db, ready, tx } from "./db";
 import { MAX_ROWS, parseFile } from "./rules/csv";
 import { buildHouses, type House, type Issue } from "./rules/houses";
 import { pairKey } from "./rules/match";
@@ -22,12 +22,12 @@ const toImport = (r: Record<string, any>): ImportInfo => ({
 
 export async function listImports(): Promise<ImportInfo[]> {
   await ready();
-  return (await pool.query("SELECT * FROM imports ORDER BY id DESC LIMIT 100")).rows.map(toImport);
+  return (await db().query("SELECT * FROM imports ORDER BY id DESC LIMIT 100")).rows.map(toImport);
 }
 
 async function loadRows(imports: ImportInfo[]): Promise<CleanRow[]> {
   if (!imports.length) return [];
-  const { rows } = await pool.query("SELECT import_id, row_no, raw FROM raw_rows WHERE import_id = ANY($1) ORDER BY import_id, row_no", [imports.map((i) => i.id)]);
+  const { rows } = await db().query("SELECT import_id, row_no, raw FROM raw_rows WHERE import_id = ANY($1) ORDER BY import_id, row_no", [imports.map((i) => i.id)]);
   return imports.flatMap((i) => cleanRows(
     rows.filter((r) => r.import_id === i.id).map((r) => ({ importId: i.id, rowNo: r.row_no, raw: r.raw })),
     i.defaultSource, i.createdAt.slice(0, 10),
@@ -35,7 +35,7 @@ async function loadRows(imports: ImportInfo[]): Promise<CleanRow[]> {
 }
 
 async function loadDecisions(): Promise<Decision[]> {
-  const { rows } = await pool.query("SELECT * FROM decisions ORDER BY id");
+  const { rows } = await db().query("SELECT * FROM decisions ORDER BY id");
   return rows.map((r) => ({
     id: r.id, createdAt: r.created_at.toISOString(), reviewer: r.reviewer, kind: r.kind, target: r.target,
     field: r.field, action: r.action, value: r.value, seen: r.seen, note: r.note,
@@ -58,7 +58,7 @@ export async function createPreview(text: string, filename: string, defaultSourc
   try { file = parseFile(text); } catch (e) { throw new UserError((e as Error).message); }
   if (file.rows.length > MAX_ROWS) throw new UserError(`The limit is ${MAX_ROWS} rows.`);
   const hash = createHash("sha256").update(text).digest("hex");
-  const same = await pool.query("SELECT id FROM imports WHERE file_hash = $1 AND status = 'confirmed'", [hash]);
+  const same = await db().query("SELECT id FROM imports WHERE file_hash = $1 AND status = 'confirmed'", [hash]);
   if (same.rowCount) throw new UserError("This exact file is already imported. Importing it again would change nothing.", 409);
   return tx(async (c) => {
     const { rows: [{ id }] } = await c.query(
@@ -93,7 +93,7 @@ export async function moveImport(id: number, move: keyof typeof MOVES) {
   await ready();
   const [from, to, stamp] = MOVES[move];
   try {
-    const r = await pool.query(`UPDATE imports SET status = $1, ${stamp} = now() WHERE id = $2 AND status = $3`, [to, id, from]);
+    const r = await db().query(`UPDATE imports SET status = $1, ${stamp} = now() WHERE id = $2 AND status = $3`, [to, id, from]);
     if (!r.rowCount) throw new UserError("This file has already been handled. Reload the page.", 409);
   } catch (e) {
     if ((e as { code?: string }).code === "23505") throw new UserError("This exact file is already imported.", 409);

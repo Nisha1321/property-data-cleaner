@@ -10,7 +10,7 @@ A manager at a property company gets house details from five places that don't a
 2. **Decision (product):** Show the evidence ("3 sources agree", "1 source only") instead of a trust score. / **Options:** require 3 sources, High/Medium/Low labels, show evidence. / **Why:** I first wanted at least 3 sources, but most houses in the file have only one. Rejecting those would throw away good data.
 3. **Decision (technical):** Keep raw rows and human answers, and work everything else out. / **Options:** update clean records in place, or recalculate. / **Why:** every change can be explained and taken back, and a bad file can be removed without harming good data.
 4. **Decision (technical):** Match on address and city only. / **Options:** ID, similar details, address. / **Why:** 24 IDs point to more than one address, and up to 11 addresses share the same details. If two addresses are close but not equal, a person decides.
-5. **Decision (hosting):** Vercel with Neon Postgres. / **Options:** a server I manage, or a hosted platform. / **Why:** it deploys from GitHub, is free at this size, and keeps data between deploys.
+5. **Decision (hosting):** Vercel with Amazon Aurora PostgreSQL. / **Options:** Neon, Supabase, Snowflake, Aurora. / **Why:** I had already used Neon and wanted to learn something new. Free Supabase projects pause after a week without use, and a Snowflake trial ends after 30 days, so a reviewer could find a dead link. Aurora is Postgres on AWS, which suits a small app with many small reads and writes.
 
 ## Assumptions
 
@@ -34,7 +34,7 @@ A manager at a property company gets house details from five places that don't a
 
 ## Hosting and cost
 
-Vercel and Neon free plans, $0 a month at this scale. If 1,000 people used it tomorrow, the first problem would be that they all share one set of data. The second would be the recalculation on every visit.
+Vercel free plan and Aurora on AWS starter credit: $0 for now. The credit is $100 and lasts up to six months. After that it needs a paid plan or a move to another Postgres, which only means changing the connection settings. If 1,000 people used it tomorrow, the first problem would be that they all share one set of data. The second would be the recalculation on every visit.
 
 ## If I had one more week
 
