@@ -10,7 +10,7 @@ Every point in the [challenge](https://github.com/manpow/intern-build-challenge)
 - [x] A phone layout that works, tested on a real phone
 - [x] Tests for the main rules: 75, run on GitHub for every push
 - [x] A public repo with a README a stranger can follow
-- [x] AI log and decision log, except the points above
+- [x] AI log and decision log, one page each
 - [x] AI history: ChatGPT transcripts, and the important parts of the Claude chat, in [ai-history](ai-history/README.md)
 - [x] Video walkthrough of 4 minutes 58 seconds, linked in the README
 
@@ -31,7 +31,7 @@ Every point in the [challenge](https://github.com/manpow/intern-build-challenge)
 - [x] **Human review.** Most harmful questions first
 - [x] **Auditability.** Each house shows what changed, from what, to what, why, and who decided
 - [x] **One screen for a manager.** What arrived, what was fixed and what is waiting is on the Overview. Whether a source is getting better or worse is on Sources
-- [x] **Open questions in the brief.** Answered in the [decision log](DECISION_LOG.md)
+- [x] **Open questions in the brief.** Answered in [OPEN_QUESTIONS.md](OPEN_QUESTIONS.md)
 
 ## The optional ideas
 
