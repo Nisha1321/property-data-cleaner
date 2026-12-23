@@ -50,7 +50,7 @@ export interface House {
 }
 
 /** These change over time, so a difference between sources is normal and does not hold up export. */
-const MOVING: HouseField[] = ["listed_date", "days_listed", "status"];
+export const MOVING: readonly HouseField[] = ["listed_date", "days_listed", "status"];
 const uniq = <T,>(xs: T[]) => [...new Set(xs)];
 const seenId = (v: Value | undefined) => String(v ?? "").trim().toLowerCase();
 
