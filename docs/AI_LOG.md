@@ -25,10 +25,16 @@ Planning, data checks and both reviews happened on December 22 before my 24 hour
 - An accuracy test with mistakes made on purpose, including some that cannot be caught. See [ACCURACY.md](ACCURACY.md).
 - The clean sample file goes through with no false alarms.
 - I used the live app myself on December 23. I tried the city buttons, the snow switch and the three steps of "One house", opened houses to read their records, answered questions, took an answer back, and typed 99 as a size to see it refused. The keyboard hint confused me at first, so it was rewritten.
+- I found the four rows for 1238 Ash Dr in the messy file, then checked that the export has one row for it and that the website shows the same price, $134,000. I also used the site on my phone.
 
 ## What I did without AI
 
-TODO (Nisha): write this part yourself.
+I worked like a supervisor. AI gave me options, and I made the decisions.
+
+- **The rules.** I decided the app can never say a listing is fake or true. It can only show that some data deserves more trust and some less. I also decided that a blank must go to a person and not be filled in silently.
+- **The research.** I asked for research on trust before building, looked at the options that came back, and chose what to use.
+- **The design.** The first version looked like a clean template. I asked for something more creative and attractive, and kept pushing until the home page became the 3D neighborhood.
+- **Checking.** After each round I used the site myself, tried the buttons, and reported what was wrong or confusing.
 
 ## Full history
 
