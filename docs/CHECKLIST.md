@@ -2,11 +2,6 @@
 
 Every point in the [challenge](https://github.com/manpow/intern-build-challenge), compared with this project on December 23, 2026.
 
-## Still to do
-
-- [ ] Final read of the decision log and AI log
-- [ ] Submission email, with the end time and hours worked
-
 ## Needed on every track
 
 - [x] A live URL with no login: https://property-data-cleaner.vercel.app
