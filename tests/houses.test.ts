@@ -56,6 +56,15 @@ describe("human answers about duplicates", () => {
 describe("choosing values", () => {
   it("$450,000 and 450000 do not conflict", () =>
     expect(build([{ list_price: "$450,000" , arv_estimate: "600000" }, { list_price: "450000", arv_estimate: "600000", source: "legacy" }]).issues).toHaveLength(0));
+  it("uses the newest status and days listed instead of asking", () => {
+    const old = clean([{ status: "Active", days_listed: "10", listed_date: "2026-05-01" }], 1);
+    const later = clean([{ status: "Pending", days_listed: "45", listed_date: "2026-05-01" }], 2);
+    const { houses, issues } = buildHouses([...later, ...old], []);
+    expect(houses[0].values).toMatchObject({ status: "Pending", days_listed: 45 });
+    expect(issues).toHaveLength(0);
+  });
+  it("inside one file, the newest listing gives the status", () =>
+    expect(build([{ status: "Pending", listed_date: "2026-06-20" }, { status: "Active", listed_date: "2026-05-01" }]).houses[0].values.status).toBe("Pending"));
   it("does not pick a winner by vote", () => {
     const { houses, issues } = build([{ list_price: "106000" }, { list_price: "106000", source: "legacy" }, { list_price: "103000", source: "partner" }]
       .map((r) => ({ ...r, arv_estimate: "200000" })));

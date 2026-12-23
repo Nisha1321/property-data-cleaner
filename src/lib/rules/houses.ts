@@ -97,6 +97,14 @@ function buildField(field: HouseField, key: string, address: string, rows: Clean
     };
   }
 
+  // Status and days listed change over time. The newest file is right, and inside one file the newest listing is.
+  if (MOVING.includes(field) && options.length > 1) {
+    const when = (r: CleanRow) => String(r.values.listed_date ?? "");
+    const newest = rows.filter((r) => r.values[field] != null)
+      .reduce((a, b) => (b.importId - a.importId || when(b).localeCompare(when(a))) > 0 ? b : a).values[field];
+    return { value: newest, sources: options.find((o) => o.value === newest)!.sources, decidedBy: null, issue: null };
+  }
+
   const best = options[0];
   const base = { value: options.length === 1 ? best.value : null, sources: options.length === 1 ? best.sources : [], decidedBy: null };
   const hint = options.length === 1 ? best.value : null;

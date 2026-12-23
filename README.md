@@ -68,7 +68,7 @@ GitHub runs the type check and the tests on every push.
 
 ## How it was made
 
-The [project journal](docs/PROJECT_JOURNAL.md) covers the research, the rules, what we chose, what we dropped and why.
+The [checklist](docs/CHECKLIST.md) compares this project with the brief, point by point. The [project journal](docs/PROJECT_JOURNAL.md) covers the research, the rules, what we chose, what we dropped and why.
 
 ## AI usage
 
