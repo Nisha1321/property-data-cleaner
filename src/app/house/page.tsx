@@ -6,6 +6,7 @@ import { agreement } from "@/lib/rules/export";
 import { showValue } from "@/lib/rules/row";
 import { FIELD_LABELS, HOUSE_FIELDS, type Decision, type HouseField } from "@/lib/rules/types";
 import { loadState } from "@/lib/store";
+import { isHoliday } from "@/lib/view";
 
 const WHY: Record<string, string> = {
   letter_case: "letter case", spaces: "extra spaces", known_spelling: "known misspelling", number_format: "read as a number",
@@ -39,7 +40,7 @@ export default async function HousePage({ searchParams }: { searchParams: Promis
   return <>
     <section className="dusk with-art"><div className="stack"><h1>{h.address}</h1><p className="lead">{h.values.city ?? "City unclear"}, {h.values.state} {h.values.zip}. {h.rows.length} {h.rows.length === 1 ? "record" : "records"}, {agreement(h)}.</p>
       <div className="row"><span className={`tag ${h.status}`}>{h.status === "ready" ? "Ready to use" : h.status === "rejected" ? "Rejected" : "Needs a person"}</span>
-        {h.rejected && <><span>{h.rejected.note}</span><Reopen kind="house" target={h.key} field={null} label="Bring it back" /></>}</div></div><HouseArt status={h.status} /></section>
+        {h.rejected && <><span>{h.rejected.note}</span><Reopen kind="house" target={h.key} field={null} label="Bring it back" /></>}</div></div><HouseArt status={h.status} name={h.key} snow={isHoliday()} /></section>
     {h.issues.length > 0 && <section className="stack">{h.issues.map((i) => <IssueCard key={i.id} issue={i} />)}</section>}
     <section className="sheet stack"><h2>Trusted values</h2><table><thead><tr><th>Field</th><th>Value</th><th>Who says so</th></tr></thead><tbody>
       {HOUSE_FIELDS.map((f) => <tr key={f}><td>{FIELD_LABELS[f]}</td><td><b>{showValue(f, h.values[f])}</b></td><td>{said(f)}{h.fields[f].decidedBy && f !== "city" && f !== "state" && <> <Reopen kind="field" target={h.key} field={f} label="Take back" /></>}</td></tr>)}</tbody></table></section>

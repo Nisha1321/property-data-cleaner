@@ -1,4 +1,6 @@
-# Property Data Cleaner
+# Porchlight
+
+Track 3 of the build challenge, Messy Property Data. The porch light is on when a house's data is ready to use.
 
 For property teams who get the same house from five sources and don't know whose numbers to trust.
 
@@ -16,12 +18,12 @@ The same house arrives several times with different prices, misspelled cities, m
 
 1. **Import** a CSV, or click **Use the sample file**. You see a full report before anything is added.
 2. **Add this file.** Safe mistakes are fixed by rules, and repeat records are joined into one house.
-3. **Review** the questions only a person can answer, most harmful first. Pick a source's value, type one, leave it blank, or reject the house. It works from the keyboard, and the last answer can be taken back in one click.
+3. **Review** the questions only a person can answer, one at a time, most harmful first. Pick a source's value, type one, leave it blank, or reject the house. It works from the keyboard, and the last answer can be taken back in one click.
 4. **Open any house** to see what each source sent, what was changed and why, and who decided what. Any answer can be taken back.
 5. **Export** the finished houses. Houses with open questions stay out.
-6. **Sources** shows how tidy each source is, file by file.
+6. **Sources** shows how tidy each source is, file by file. Choose a building to see what that source gets wrong.
 
-The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. Three buttons under it show the data as it arrived, after the rules, and now. The **Guide** page explains every status in plain words.
+The home page draws every house in 3D. Lights on means the data is ready to use, and dark means it needs a person. Drag to turn the neighborhood, and click a house to open it. Three buttons under it show the data as it arrived, after the rules, and now. The **Guide** page has a pretend house to play with, so you can see what turns the lights on.
 
 ## Key decisions
 

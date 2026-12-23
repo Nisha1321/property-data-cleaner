@@ -112,3 +112,14 @@ Nisha asked for a Christmas look, since the project is sent two days before Chri
 - It runs from December 1 to January 6 and then goes away by itself. One click turns it off.
 
 Reading the repo as a stranger would, we also found that the README linked to an AI history folder that did not exist. It does now.
+
+## 11. A name, and pages that match the home page
+
+Nisha said the other pages still looked like a template next to the home page, and that the app needed a real name.
+
+- **Porchlight.** A porch light that is on means the house is ready for visitors. Here it means the data is ready to use.
+- **Review** shows one question at a time beside its house. A list view is still there.
+- **Houses** is a street of all the houses, with a search that filters while you type.
+- **Sources** became buildings to choose from, with the mistakes of each one below.
+- **Guide** has a pretend house. Change its price or ZIP and its lights go on or off.
+- **Night fades into day** through a row of roofs on every page, in place of a hard line.

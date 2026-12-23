@@ -1,23 +1,20 @@
 import Link from "next/link";
+import { HouseStreet } from "@/components/house-street";
 import { agreement } from "@/lib/rules/export";
 import { showValue } from "@/lib/rules/row";
 import { loadState } from "@/lib/store";
-import { houseLink } from "@/lib/view";
+import { houseLink, isHoliday } from "@/lib/view";
 
-const TABS = [["", "All"], ["ready", "Ready"], ["needs_review", "Needs a person"], ["rejected", "Rejected"]] as const;
-const LABEL = { ready: "Ready", needs_review: "Needs a person", rejected: "Rejected" };
-const PAGE = 200;
 export default async function Houses({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
   const { status = "", q = "" } = await searchParams;
   const { houses } = await loadState();
-  const text = q.trim().toLowerCase();
-  const list = houses.filter((h) => (!status || h.status === status) && (!text || `${h.address} ${h.values.city ?? ""} ${h.values.zip ?? ""}`.toLowerCase().includes(text)));
+  const ready = houses.filter((h) => h.status === "ready").length;
+  if (!houses.length) return <section className="stack dusk"><h1>No houses yet</h1><p><Link href="/">Import a file</Link> to build the street.</p></section>;
   return <>
-    <section className="row between dusk"><h1>Houses</h1><a className="btn main" href="/api/export">Export {houses.filter((h) => h.status === "ready").length} clean houses</a></section>
-    <section className="stack"><form className="row" style={{ alignItems: "end" }}><label>Address, city or ZIP<input type="search" name="q" defaultValue={q} /></label>{status && <input type="hidden" name="status" value={status} />}<button className="btn">Search</button></form>
-      <nav className="filters" aria-label="Filter houses">{TABS.map(([s, l]) => <Link key={s} href={`/houses?${new URLSearchParams({ ...(s && { status: s }), ...(q && { q }) })}`} aria-current={status === s ? "page" : undefined}>{l} {houses.filter((h) => !s || h.status === s).length}</Link>)}</nav></section>
-    <section className="sheet scroll">{list.length ? <table className="cards"><thead><tr><th>Address</th><th>City</th><th className="n">Price</th><th className="n">Size</th><th>Evidence</th><th>Status</th></tr></thead><tbody>
-      {list.slice(0, PAGE).map((h) => <tr key={h.key}><td><Link prefetch={false} href={houseLink(h.key)}>{h.address}</Link></td><td>{h.values.city ?? "City unclear"}, {h.values.state} {h.values.zip}</td><td className="n">{showValue("list_price", h.values.list_price)}</td><td className="n" data-l="Sq ft">{showValue("sqft", h.values.sqft)}</td><td>{agreement(h)}</td><td><span className={`tag ${h.status}`}>{LABEL[h.status]}</span></td></tr>)}</tbody></table>
-      : <p>No houses match. <Link href="/houses">Show all houses</Link></p>}{list.length > PAGE && <p className="hint">Showing the first {PAGE} of {list.length}. Search to narrow it down.</p>}</section>
+    <section className="row between dusk"><div className="stack"><h1>Walk down the street</h1><p className="lead">All {houses.length} houses. Open one to see where each of its numbers came from.</p></div><a className="btn main" href="/api/export">Export {ready} ready houses</a></section>
+    <HouseStreet q={q} status={status} snow={isHoliday()} houses={houses.map((h) => ({
+      key: h.key, href: houseLink(h.key), address: h.address, city: [h.values.city ?? "City unclear", h.values.state].filter(Boolean).join(", "), zip: String(h.values.zip ?? ""),
+      price: h.values.list_price == null ? "Price open" : showValue("list_price", h.values.list_price), size: showValue("sqft", h.values.sqft), evidence: agreement(h), status: h.status,
+    }))} />
   </>;
 }

@@ -64,7 +64,7 @@ export function buildReport(rows: CleanRow[], houses: House[], issues: Issue[], 
   };
 }
 
-export interface SourceScore { source: string; rows: number; passed: number; rate: number; worst: string | null }
+export interface SourceScore { source: string; rows: number; passed: number; rate: number; worst: string | null; problems: [string, number][] }
 /** Share of a source's rows that needed no person. It measures how tidy a source is, not whether it is true. */
 export function scoreSources(rows: CleanRow[]): SourceScore[] {
   const by = new Map<string, CleanRow[]>();
@@ -76,8 +76,9 @@ export function scoreSources(rows: CleanRow[]): SourceScore[] {
       const k = `${name(p.field)} ${PROBLEM_LABELS[p.kind]}`;
       counts.set(k, (counts.get(k) ?? 0) + 1);
     }
-    const worst = [...counts].sort((a, b) => b[1] - a[1])[0];
-    return { source, rows: rs.length, passed, rate: passed / rs.length, worst: worst ? `${worst[0]} (${worst[1]})` : null };
+    const problems = [...counts].sort((a, b) => b[1] - a[1]);
+    const worst = problems[0];
+    return { source, rows: rs.length, passed, rate: passed / rs.length, worst: worst ? `${worst[0]} (${worst[1]})` : null, problems };
   }).sort((a, b) => a.rate - b.rate);
   function name(f: string) { return FIELD_LABELS[f as HouseField] ?? f; }
 }

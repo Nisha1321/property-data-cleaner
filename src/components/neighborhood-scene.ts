@@ -189,7 +189,7 @@ export function createScene(box: HTMLElement, town: Town[], on: Handlers, winter
     put(glow, i, [x, 0.02, z + d * 0.35], [2.3 * on, 1, 2.1 * on]);
     const h = town[i], n = hash(h.key), gone = h.status === "rejected";
     walls.setColorAt(i, color.set(gone ? "#6d7890" : WALLS[n % 4]).multiplyScalar(gone ? 1 : 0.5 + on / 2));
-    roofs.setColorAt(i, color.set(ROOFS[(n >> 4) % 4]).multiplyScalar(0.55 + on * 0.45));
+    roofs.setColorAt(i, color.set(ROOFS[(n >>> 4) % 4]).multiplyScalar(0.55 + on * 0.45));
     const flag = step > 0 && !gone && h.status !== "empty" && !h.stages[step] ? (hover === i ? 1.5 : 1) : 0;
     put(flags, i, [x, tall + 0.72, z], [flag, flag * 1.35, flag]);
   };
