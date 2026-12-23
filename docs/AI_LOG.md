@@ -29,7 +29,7 @@ Planning, data checks and both reviews happened on December 22 before my 24 hour
 
 ## What I did without AI
 
-I worked like a supervisor. AI gave me options, and I made the decisions.
+The ideas and decisions were mine. AI was a good helper: it expanded my ideas, turned them into a working app, and made me much faster. It also got things wrong, as the section above shows, so I kept checking its work and made the final call.
 
 - **The rules.** I decided the app can never say a listing is fake or true. It can only show that some data deserves more trust and some less. I also decided that a blank must go to a person and not be filled in silently.
 - **The research.** I asked for research on trust before building, looked at the options that came back, and chose what to use.
